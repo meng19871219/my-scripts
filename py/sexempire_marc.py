@@ -10,9 +10,9 @@ HOST = "https://mob.sex-empire.org"
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
 BAD = ("doubleclick", "exoclick", "trafficjunky", "juicyads", "stripchat", "chaturbate",
        "magsrv", ".invalid", "placeholder", "blank.", "loading", "advert", "banner", "casino", "betting")
-SERIES = (("marc", "MarcDorcel", "/en/movies/studios/marc_dorcel/"),
-          ("france", "法国", "/en/watch/country/france/"),
-          ("italy", "意大利", "/en/watch/country/italy/"))
+SERIES = (("marc", "MarcDorcel", "/en/movies/studios/marc_dorcel/", 37),
+          ("france", "法国", "/en/watch/country/france/", 70),
+          ("italy", "意大利", "/en/watch/country/italy/", 32))
 
 class Spider(BaseSpider):
     def getName(self): return "SexEmpire Marc"
@@ -66,22 +66,27 @@ class Spider(BaseSpider):
     def _url(self, path, page):
         return self.host + path if page <= 1 else f"{self.host}{path}page/{page}/"
     def homeContent(self, filter=False):
-        classes = [{"type_id": k, "type_name": n} for k, n, _p in SERIES]
+        classes = []
+        for k, n, _p, pages in SERIES:
+            classes += [{"type_id": f"{k}:{i}", "type_name": f"{n}·第{i}页"}
+                        for i in range(1, pages + 1)]
         return {"class": classes,
                 "list": self._videos(self._get(self._url(SERIES[0][2], 1)))[:24],
                 "filters": {}}
     def homeVideoContent(self):
         return {"list": self._videos(self._get(self._url(SERIES[0][2], 1)))[:24]}
     def categoryContent(self, cid, pg=1, filter=False, ext=None):
-        cid = str(cid or "marc"); page = int(pg or 1)
-        path = SERIES[0][2]
-        for k, _n, p in SERIES:
-            if k == cid: path = p
+        cid = str(cid or "marc:1")
+        key, _, p = cid.partition(":")
+        page = int(p or pg or 1)
+        path, pages = SERIES[0][2], SERIES[0][3]
+        for k, _n, pp, n in SERIES:
+            if k == key: path, pages = pp, n
+        page = min(max(page, 1), pages)
         text = self._get(self._url(path, page))
         items = self._videos(text)
-        pages = [int(x) for x in re.findall(r"/page/(\d+)/", text)]
-        return {"page": page, "pagecount": max(pages + [page]),
-                "limit": len(items) or 24, "total": 9999, "list": items}
+        return {"page": page, "pagecount": pages,
+                "limit": len(items) or 24, "total": pages * 24, "list": items}
     def _embeds(self, text):
         out = []
         for m in re.finditer(r"#(video\d?_container|trailer_container)[\s\S]{0,400}?s2\.src\s*=\s*\"([^\"]+)\"", text or ""):
