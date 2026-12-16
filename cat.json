@@ -10,9 +10,9 @@
       "type": 3
     },
     {
-      "api": "./py/pornhoarder_marc.py",
+      "api": "./py/pornhoarder_marc2.py",
       "filterable": 1,
-      "key": "pornhoarder_marc",
+      "key": "pornhoarder_marc2",
       "name": "MarcDorcel·PornHoarder",
       "quickSearch": 1,
       "searchable": 1,
