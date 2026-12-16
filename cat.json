@@ -19,6 +19,15 @@
       "type": 3
     },
     {
+      "api": "./py/aihi.py",
+      "filterable": 1,
+      "key": "aihi",
+      "name": "AiHi",
+      "quickSearch": 1,
+      "searchable": 1,
+      "type": 3
+    },
+    {
       "api": "./py/hdys_oumeizhongzi.py",
       "filterable": 1,
       "key": "hdys_oumeizhongzi",
