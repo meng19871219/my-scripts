@@ -162,10 +162,14 @@ class Spider(BaseSpider):
               f"{self.host}/vodsearch/{q}----------{page}---/"
         items = self._videos(self._get(url))
         def _ok(it):
-            tags = [urllib.parse.unquote(x) for x in
-                    re.findall(r"/vodsearch/([^/-]+)-+/", self._get(it["vod_id"]))]
-            return not any(self._gay(t) for t in tags)
-        with ThreadPoolExecutor(max_workers=8) as ex:
+            try:
+                r = self.session.get(it["vod_id"], headers=self.headers, timeout=6)
+                tags = [urllib.parse.unquote(x) for x in
+                        re.findall(r"/vodsearch/([^/-]+)-+/", r.text)]
+                return not any(self._gay(t) for t in tags)
+            except Exception:
+                return True
+        with ThreadPoolExecutor(max_workers=16) as ex:
             items = [it for it, ok in zip(items, ex.map(_ok, items)) if ok]
         return {"list": self._clean(items), "page": page, "pagecount": 9999,
                 "limit": len(items) or 24, "total": 9999}
