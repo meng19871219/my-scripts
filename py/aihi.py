@@ -12,7 +12,7 @@ HG = "https://huangguoai.io"
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
 BAD = ("doubleclick", "exoclick", "trafficjunky", "juicyads", "stripchat", "chaturbate",
        "magsrv", ".invalid", "placeholder", "blank.", "loading", "advert", "banner", "casino", "betting")
-GAY = ("同性恋", "同性", "耽美", "男同", "双男主", "男男", "gay", "bl剧", "纯爱男")
+GAY = ("同性恋", "同性", "耽美", "男同", "女同", "双男主", "双女主", "男男", "女女", "gay", "lesbian", "bl剧", "gl剧", "纯爱男")
 TYPES = (("1", "AI成人短剧"), ("2", "AI成人漫剧"))
 RANK_PER = 50
 
@@ -45,7 +45,7 @@ class Spider(BaseSpider):
     def _txt(self, s):
         return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html.unescape(s or ""))).strip()
     def _gay(self, s):
-        s = (s or "").lower()
+        s = (s or "").lower().replace("男同事", "").replace("女同事", "")
         return any(x in s for x in GAY)
     def _videos(self, text):
         out, seen = [], set()
@@ -61,7 +61,9 @@ class Spider(BaseSpider):
                 title, pic = im.group(1), im.group(2)
             title = self._txt(title)
             pic = self._abs(pic)
-            if not title or self._gay(title) or any(x in pic.lower() for x in BAD): continue
+            tags = [urllib.parse.unquote(x) for x in re.findall(r"/vodsearch/([^/-]+)-+/", block)]
+            if not title or self._gay(title) or any(self._gay(t) for t in tags) \
+                    or any(x in pic.lower() for x in BAD): continue
             em = re.search(r"(?:更新至|共)\s*(\d+)\s*集", block)
             eps = int(em.group(1)) if em else 0
             seen.add(href)
@@ -159,6 +161,12 @@ class Spider(BaseSpider):
         url = f"{self.host}/vodsearch/{q}-------------/" if page <= 1 else \
               f"{self.host}/vodsearch/{q}----------{page}---/"
         items = self._videos(self._get(url))
+        def _ok(it):
+            tags = [urllib.parse.unquote(x) for x in
+                    re.findall(r"/vodsearch/([^/-]+)-+/", self._get(it["vod_id"]))]
+            return not any(self._gay(t) for t in tags)
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            items = [it for it, ok in zip(items, ex.map(_ok, items)) if ok]
         return {"list": self._clean(items), "page": page, "pagecount": 9999,
                 "limit": len(items) or 24, "total": 9999}
     def searchContent(self, key, quick=False, pg="1"):
