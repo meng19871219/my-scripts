@@ -37,6 +37,15 @@
       "type": 3
     },
     {
+      "api": "./py/sexempire_marc.py",
+      "filterable": 1,
+      "key": "sexempire_marc",
+      "name": "SexEmpire·Marc",
+      "quickSearch": 1,
+      "searchable": 1,
+      "type": 3
+    },
+    {
       "api": "./py/hdys_oumeizhongzi.py",
       "filterable": 1,
       "key": "hdys_oumeizhongzi",
