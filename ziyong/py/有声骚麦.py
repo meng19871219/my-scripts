@@ -17,7 +17,7 @@ class Spider(Spider):
         self.host = "https://www.yssm5.xyz"
         self.session = requests.Session()
         self.session.headers.update({
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "zh-CN,zh;q=0.9",
             "Referer": self.host + "/",
@@ -58,6 +58,30 @@ class Spider(Spider):
     def _parse_book_list(self, html):
         soup = BeautifulSoup(html, 'html.parser')
         books = []
+
+        # 2026-12-16 站点改版: a.au-book -> /read/{id}.html
+        for card in soup.select('a.au-book'):
+            href = card.get('href', '')
+            m = re.search(r'/read/(\d+)\.html', href)
+            if not m:
+                continue
+            title_tag = card.select_one('.au-book-title')
+            title = self._clean(title_tag.text) if title_tag else self._clean(card.get('title', ''))
+            author_tag = card.select_one('.au-book-author')
+            author = self._clean(author_tag.text) if author_tag else ""
+            views_tag = card.select_one('.au-book-views')
+            ep_tag = card.select_one('.au-book-ep')
+            remark = " ".join(x for x in [
+                self._clean(ep_tag.text) if ep_tag else "",
+                self._clean(views_tag.text) if views_tag else ""] if x)
+            books.append({
+                "vod_id": m.group(1),
+                "vod_name": f"{title} - {author}" if author else title,
+                "vod_pic": "",
+                "vod_remarks": remark,
+            })
+        if books:
+            return books
 
         cards = soup.select('a.book-card')
         if not cards:
@@ -146,6 +170,25 @@ class Spider(Spider):
     # ---------- 修复：解析主播列表（解码中文名） ----------
     def _parse_author_list(self, html):
         soup = BeautifulSoup(html, 'html.parser')
+        # 2026-12-16 改版: /author.php?name=XX 链接, 文案 "名字 N 部 · M 集"
+        authors_new = []
+        seen = set()
+        for a in soup.select('a[href*="author.php?name="]'):
+            m = re.search(r'name=([^&]+)', a.get('href', ''))
+            if not m:
+                continue
+            name = unquote(m.group(1))
+            if name in seen:
+                continue
+            seen.add(name)
+            text = self._clean(a.get_text(" "))
+            remark = ""
+            rm = re.search(r'(\d+\s*部.*)$', text)
+            if rm:
+                remark = rm.group(1)
+            authors_new.append({"vod_id": name, "vod_name": name, "vod_pic": "", "vod_remarks": remark})
+        if authors_new:
+            return authors_new
         items = soup.select('a.host-item')
         if not items:
             items = soup.select('.host-item a')
@@ -188,9 +231,13 @@ class Spider(Spider):
         page = 1
         max_pages = 100  # 安全限制，防止死循环
         while page <= max_pages:
-            url = f"{self.host}/author_detail.php?name={quote(author_name)}&page={page}"
+            url = f"{self.host}/author.php?name={quote(author_name)}"  # 2026-12-16 改版单页
             html = self._fetch(url)
             if not html:
+                break
+            new_books = self._parse_book_list(html)
+            if new_books:
+                works.extend({"vod_id": b["vod_id"], "vod_name": b["vod_name"]} for b in new_books)
                 break
             soup = BeautifulSoup(html, 'html.parser')
             cards = soup.select('a.book-card')
@@ -248,16 +295,14 @@ class Spider(Spider):
 
     # ---------- 分类入口（保持不变） ----------
     def homeContent(self, filter):
+        # 2026-12-16 站点改版分类 (旧 cate_detail.php 已失效跳首页)
         categories = [
-            {"type_id": "经典禁曲", "type_name": "经典禁曲"},
-            {"type_id": "单部有声", "type_name": "单部有声"},
-            {"type_id": "性爱偷录", "type_name": "性爱偷录"},
-            {"type_id": "音乐改编", "type_name": "音乐改编"},
-            {"type_id": "有声连载", "type_name": "有声连载"},
-            {"type_id": "淫词骚麦", "type_name": "淫词骚麦"},
+            {"type_id": "c1796985329", "type_name": "有声连载"},
+            {"type_id": "c1796985340", "type_name": "单章小说"},
+            {"type_id": "c1796985367", "type_name": "淫词艳曲"},
+            {"type_id": "all", "type_name": "全部作品"},
             {"type_id": "author_list", "type_name": "👤 主播列表"},
-            {"type_id": "toplist", "type_name": "🔥 热播榜"},
-            {"type_id": "latest", "type_name": "🆕 最新更新"},
+            {"type_id": "toplist", "type_name": "🔥 排行榜"},
         ]
         return {"class": categories}
 
@@ -284,13 +329,13 @@ class Spider(Spider):
             }
 
         if tid == "toplist":
-            url = f"{self.host}/toplist.php?page={pg}"
-        elif tid == "latest":
-            url = f"{self.host}/latest.php?page={pg}"
+            url = f"{self.host}/rank.php"
+        elif tid in ("all", "latest"):
+            url = f"{self.host}/novels.php?page={pg}"
+        elif str(tid).startswith("c") and str(tid)[1:].isdigit():
+            url = f"{self.host}/category.php?slug={tid}&page={pg}"
         else:
-            url = f"{self.host}/cate_detail.php?cate={quote(tid)}"
-            if pg > 1:
-                url += f"&page={pg}"
+            url = f"{self.host}/category.php?slug={quote(str(tid))}&page={pg}"
 
         html = self._fetch(url)
         if not html:
@@ -299,6 +344,19 @@ class Spider(Spider):
         books = self._parse_book_list(html)
         if not books:
             books = self._parse_update_list(html)
+        if not books:
+            # 排行榜等页面兜底: 直接抓 /read/{id}.html 链接
+            soup = BeautifulSoup(html, 'html.parser')
+            seen_ids = set()
+            for a in soup.select('a[href*="/read/"]'):
+                m = re.search(r'/read/(\d+)\.html', a.get('href', ''))
+                if not m or m.group(1) in seen_ids:
+                    continue
+                name = self._clean(a.get_text(" "))
+                if not name:
+                    continue
+                seen_ids.add(m.group(1))
+                books.append({"vod_id": m.group(1), "vod_name": name[:60], "vod_pic": "", "vod_remarks": ""})
 
         pagecount = self._get_pagecount(html)
         return {
@@ -334,8 +392,8 @@ class Spider(Spider):
             else:
                 return {"list": []}
 
-        # 否则按普通音频处理
-        url = f"{self.host}/play.php?id={vid}"
+        # 否则按普通音频处理 (2026-12-16 改版 /read/{vid}.html, 集数 /read/{vid}-{epid}.html)
+        url = f"{self.host}/read/{vid}.html"
         html = self._fetch(url)
         if not html:
             return {"list": []}
@@ -364,7 +422,7 @@ class Spider(Spider):
                         if src:
                             audio_url = self._abs_url(src)
         if not audio_url:
-            m = re.search(r'(https?://[^\s"\']+\.(?:mp3|m4a|aac)[^\s"\']*)', html)
+            m = re.search(r'((?:https?://|/)[^\s"\']+\.(?:mp3|m4a|aac)[^\s"\']*)', html)
             if m:
                 audio_url = m.group(1)
 
@@ -373,13 +431,28 @@ class Spider(Spider):
         if author_tag:
             author = self._clean(author_tag.text)
 
+        # 集数列表
+        episodes = []
+        seen_ep = set()
+        for a in soup.select('a.au-ep'):
+            m = re.search(r'/read/(\d+)-(\d+)\.html', a.get('href', ''))
+            if not m or m.group(2) in seen_ep:
+                continue
+            seen_ep.add(m.group(2))
+            name_tag = a.select_one('.au-ep-name')
+            ep_name = self._clean(name_tag.text) if name_tag else f"第{len(episodes)+1}集"
+            episodes.append(f"{ep_name}${m.group(1)}-{m.group(2)}")
+        if episodes:
+            play_url = "#".join(episodes)
+        else:
+            play_url = f"第1集${audio_url}" if audio_url else ""
         vod = {
             "vod_id": vid,
             "vod_name": f"{title} - {author}" if author else title,
             "vod_pic": "",
             "vod_content": "",
             "vod_play_from": "有声骚麦",
-            "vod_play_url": f"第1集${audio_url}" if audio_url else "",
+            "vod_play_url": play_url,
         }
         return {"list": [vod]}
 
@@ -390,8 +463,8 @@ class Spider(Spider):
         else:
             target = id
 
-        if target.isdigit():
-            play_page_url = f"{self.host}/play.php?id={target}"
+        if target.isdigit() or re.fullmatch(r'\d+-\d+', target or ''):
+            play_page_url = f"{self.host}/read/{target}.html"
             html = self._fetch(play_page_url)
             if html:
                 soup = BeautifulSoup(html, 'html.parser')
@@ -414,7 +487,7 @@ class Spider(Spider):
                                 if src:
                                     audio_url = self._abs_url(src)
                 if not audio_url:
-                    m = re.search(r'(https?://[^\s"\']+\.(?:mp3|m4a|aac)[^\s"\']*)', html)
+                    m = re.search(r'((?:https?://|/)[^\s"\']+\.(?:mp3|m4a|aac)[^\s"\']*)', html)
                     if m:
                         audio_url = m.group(1)
                 if audio_url:
@@ -441,7 +514,7 @@ class Spider(Spider):
     def searchContent(self, key, quick=False, pg="1"):
         pg = int(pg) if pg else 1
         enc_key = quote(key)
-        url = f"{self.host}/search.php?wd={enc_key}"
+        url = f"{self.host}/search.php?q={enc_key}"  # 2026-12-16 改版参数 q
         if pg > 1:
             url += f"&page={pg}"
         html = self._fetch(url)

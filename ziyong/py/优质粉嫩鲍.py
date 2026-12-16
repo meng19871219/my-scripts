@@ -14,7 +14,7 @@ class Spider(Spider):
         self.host = "https://fcy.yzfnb8.lat/cn/home/web/"
         self.session = requests.Session()
         self.session.headers.update({
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
             "Referer": self.host,
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
             "Accept-Language": "zh-CN,zh;q=0.9",
@@ -260,7 +260,7 @@ class Spider(Spider):
             if not id.startswith("http"):
                 id = self._fix_url(id)
             headers = {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
                 "Referer": self.host
             }
             return {"parse": 0, "url": id, "header": json.dumps(headers)}
@@ -320,7 +320,7 @@ class Spider(Spider):
                 url = param
             if not url:
                 return [404, "text/plain", "no url"]
-            headers = {"Referer": self.host, "User-Agent": "Mozilla/5.0"}
+            headers = {"Referer": self.host, "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"}
             resp = self.session.get(url, headers=headers, timeout=10)
             if resp.status_code != 200:
                 return [resp.status_code, "text/plain", ""]
