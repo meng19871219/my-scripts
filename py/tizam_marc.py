@@ -11,7 +11,7 @@ HOST = "https://big.tizam.ru"
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
 BAD = ("doubleclick", "exoclick", "trafficjunky", "juicyads", "stripchat", "chaturbate",
        "magsrv", ".invalid", "placeholder", "blank.", "loading", "advert", "banner", "casino", "betting")
-SERIES = (("marc", "MarcDorcel", "marc_dorcel", 10),
+SERIES = (("marc", "MarcDorcel", "marc_dorcel", 26),
           ("france", "法国制造", "made_in_france", 1),
           ("stockings", "丝袜", "chulki", 10))
 
