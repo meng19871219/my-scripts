@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-# HGhubX（黄果短剧 huangguoai.com）- T4 Python Spider
+# HGhubX（黄果短剧 huangguoai.ai）- T4 Python Spider
 # 由 HGhubX 2.2.0 APK（Tauri 2，com.hghubx.app）逆向提取。
-# API：明文 JSON，无需登录、无需加密；播放走 POST /api/videos/{id}/episodes/{ep}/playback
+# API：2026-12-16 改版为 edge 加密通道（dx150-edge-v1，见下方客户端）；
+# 播放走 POST /api/videos/{id}/episodes/{ep}/playback（playback scope）
 # 取签名 m3u8（streams.main），parse=0 直出。封面在 pic.qnlycc.cn，相对路径需补域名。
 # 注意：本站与 huangdou.me 的旧“黄果短剧.py”不是同一站，故以 App 名 HGhubX 命名，避免覆盖。
 # 纯标准库，init 零网络。
@@ -202,9 +203,167 @@ def _img_decrypt(data):
         prev = blk
     return bytes(out)
 
-_BASE = 'https://huangguoai.com'
-_FALLBACK_BASE = 'https://huangguoai.ai'
-_PIC = 'https://pic.qnlycc.cn'
+# ---------------- edge 加密 API 客户端（dx150-edge-v1） ----------------
+# 2026-12-16 站方改版：明文 /api/* 已下线（.ai 404 / .com CloudFront 403），
+# 业务请求走 POST /api/{public,dynamic,playback,user}/request：
+#   hello: ECDH P-256 交换 → HKDF-SHA256(salt, info=protocol\nscope\nsite\nkid\nsid
+#          + \nreq|\nres) 派生 AES-256-GCM 双向密钥；
+#   call:  packet={request:{method,path,body:base64,content_type}}
+#          AES-GCM(iv=nonce(seq), aad=info\ndirection\nseq\nts) 加密，
+#          响应 inner={status,headers,body:base64}。
+# public scope 另有明文捷径：同端点 + 头 X-HG-Public-JSON:1 直发 packet。
+# 协议出自站方公开 JS：static/web/js/edge-api-crypto.js + edge-cache-runtime.js。
+# 纯标准库实现（P-256 / HKDF / AES-GCM 均自实现，复用上方 _AES T 表加密）。
+import base64 as _b64
+import hashlib as _hashlib
+import hmac as _hmac
+import os as _os
+
+try:
+    import requests as _requests
+except Exception:
+    _requests = None
+
+_P256_P = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff
+_P256_A = _P256_P - 3
+_P256_B = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b
+_P256_G = (0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296,
+           0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5)
+_P256_N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551
+
+
+def _p256_add(p1, p2):
+    if p1 is None:
+        return p2
+    if p2 is None:
+        return p1
+    x1, y1 = p1
+    x2, y2 = p2
+    if x1 == x2 and (y1 + y2) % _P256_P == 0:
+        return None
+    if p1 == p2:
+        lam = (3 * x1 * x1 + _P256_A) * pow(2 * y1, -1, _P256_P) % _P256_P
+    else:
+        lam = (y2 - y1) * pow(x2 - x1, -1, _P256_P) % _P256_P
+    x3 = (lam * lam - x1 - x2) % _P256_P
+    return (x3, (lam * (x1 - x3) - y1) % _P256_P)
+
+
+def _p256_mul(k, point=_P256_G):
+    result = None
+    addend = point
+    while k:
+        if k & 1:
+            result = _p256_add(result, addend)
+        addend = _p256_add(addend, addend)
+        k >>= 1
+    return result
+
+
+def _hkdf_sha256(ikm, salt, info, length=32):
+    prk = _hmac.new(salt, ikm, _hashlib.sha256).digest()
+    out, block, counter = b'', b'', 1
+    while len(out) < length:
+        block = _hmac.new(prk, block + info + bytes([counter]),
+                          _hashlib.sha256).digest()
+        out += block
+        counter += 1
+    return out[:length]
+
+
+def _ghash(h_int, data):
+    # GHASH over padded data; h_int / result as 128-bit ints (GCM bit order)
+    def mul(x, y):
+        z, v = 0, y
+        for i in range(128):
+            if (x >> (127 - i)) & 1:
+                z ^= v
+            if v & 1:
+                v = (v >> 1) ^ 0xe1000000000000000000000000000000
+            else:
+                v >>= 1
+        return z
+    y = 0
+    for i in range(0, len(data), 16):
+        blk = data[i:i + 16].ljust(16, b'\x00')
+        y = mul(y ^ int.from_bytes(blk, 'big'), h_int)
+    return y
+
+
+def _aes_gcm(key, iv, plaintext, aad, decrypt=False):
+    """AES-GCM 加/解密；encrypt 返回 ct+tag，decrypt 输入 ct+tag 返回 pt/None。"""
+    aes = _AES(key)
+    h_int = int.from_bytes(aes._block(b'\x00' * 16), 'big')
+    j0 = iv + b'\x00\x00\x00\x01'
+
+    def ctr_crypt(data):
+        out = bytearray()
+        counter = 2
+        for i in range(0, len(data), 16):
+            ks = aes._block(iv + counter.to_bytes(4, 'big'))
+            out += bytes(a ^ b for a, b in zip(data[i:i + 16], ks))
+            counter += 1
+        return bytes(out)
+
+    def tag(ciphertext):
+        lens = (len(aad) * 8).to_bytes(8, 'big') + \
+               (len(ciphertext) * 8).to_bytes(8, 'big')
+        s = _ghash(h_int, aad.ljust((len(aad) + 15) // 16 * 16, b'\x00')
+                   + ciphertext.ljust((len(ciphertext) + 15) // 16 * 16,
+                                       b'\x00') + lens)
+        return bytes(a ^ b for a, b in
+                     zip(s.to_bytes(16, 'big'), aes._block(j0)))
+
+    if decrypt:
+        if len(plaintext) < 16:
+            return None
+        ct, tg = plaintext[:-16], plaintext[-16:]
+        if not _hmac.compare_digest(tag(ct), tg):
+            return None
+        return ctr_crypt(ct)
+    ct = ctr_crypt(plaintext)
+    return ct + tag(ct)
+
+
+def _b64url(data):
+    return _b64.urlsafe_b64encode(data).rstrip(b'=').decode()
+
+
+def _b64url_dec(text):
+    return _b64.urlsafe_b64decode(text + '=' * (-len(text) % 4))
+
+
+_EDGE_ENDPOINTS = {'public': '/api/public/request',
+                   'dynamic': '/api/dynamic/request',
+                   'playback': '/api/playback/request',
+                   'user': '/api/user/request'}
+# 路由表出自首页 __cloudfrontCompat.encryptedAPIRoutes（2026-12-16）
+_EDGE_ROUTES = [
+    ('playback', r'^/api/videos/\d+/episodes/\d+/playback$'),
+    ('playback', r'^/api/videos/\d+/playback$'),
+    ('playback', r'^/api/videos/\d+/play$'),
+    ('dynamic', r'^/api/videos/\d+$'),
+    ('dynamic', r'^/api/search$'),
+    ('dynamic', r'^/api/home$'),
+    ('public', r'^/api/(feed/|videos$|videos/|home/|ranks/|tags$|topics|site/)'),
+]
+
+
+def _edge_scope(path):
+    clean = path.split('?')[0]
+    for scope, pat in _EDGE_ROUTES:
+        if re.match(pat, clean):
+            return scope
+    return 'dynamic'
+
+# 2026-12-16：.com 被 CloudFront 403、.ai 静态页 200 但明文 API 404，
+# 业务须走 edge 加密通道；hgai56.com 为首页 gtag 关联的镜像域。
+_BASES = ['https://huangguoai.ai', 'https://hgai56.com',
+          'https://huangguoai.com']
+_BASE = _BASES[0]
+_FALLBACK_BASE = _BASES[1]
+_PIC = 'https://pic.hfdqcn.cn'
+_PIC_OLD = 'https://pic.qnlycc.cn'
 _UA = ('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 '
        '(KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36')
 _TIMEOUT = 15
@@ -278,58 +437,211 @@ def _vod(item):
     }
 
 
-class Spider(object):
+try:
+    from base.spider import Spider as _BaseSpider
+except Exception:
+    class _BaseSpider(object):
+        pass
+
+
+class Spider(_BaseSpider):
     def __init__(self, ext=''):
         self._ext = ext
+        self._edge_sessions = {}
+        self._base = _BASE
+
+    def getName(self):
+        return 'HGhubX'
+
+    def init(self, extend=''):
+        # 原版缺 init，影匣加载直接报 error no init；此处零网络。
+        self._ext = extend or ''
+        self._edge_sessions = {}
+        self._base = _BASE
 
     # ---------------- HTTP ----------------
+    # 必须用 requests：影匣只拦截 requests 的代理/CF 中继，urllib 真机绕过。
 
-    def _http(self, url, data=None, headers=None, _retry=3):
-        req_headers = {'User-Agent': _UA}
+    def _raw_post_json(self, url, obj, extra_headers=None):
+        headers = {'User-Agent': _UA, 'Content-Type': 'application/json',
+                   'Referer': self._base + '/'}
+        if extra_headers:
+            headers.update(extra_headers)
+        body = json.dumps(obj).encode('utf-8')
+        try:
+            if _requests is not None:
+                r = _requests.post(url, data=body, headers=headers,
+                                   timeout=_TIMEOUT)
+                return r.status_code, r.text
+            req = urllib.request.Request(url, data=body, headers=headers)
+            with urllib.request.urlopen(req, timeout=_TIMEOUT) as resp:
+                return resp.status, resp.read().decode('utf-8', 'replace')
+        except urllib.error.HTTPError as e:
+            try:
+                return e.code, e.read().decode('utf-8', 'replace')
+            except Exception:
+                return e.code, ''
+        except Exception:
+            return 0, ''
+
+    def _http(self, url, data=None, headers=None, _retry=2):
+        req_headers = {'User-Agent': _UA, 'Referer': self._base + '/'}
         if headers:
             req_headers.update(headers)
         body = None
         if data is not None:
-            body = json.dumps(data).encode('utf-8') if not isinstance(data, (bytes, str)) else (
+            body = json.dumps(data).encode('utf-8') if not isinstance(
+                data, (bytes, str)) else (
                 data if isinstance(data, bytes) else data.encode('utf-8'))
             req_headers['Content-Type'] = 'application/json'
         for attempt in range(_retry):
             try:
-                req = urllib.request.Request(url, data=body, headers=req_headers)
-                with urllib.request.urlopen(req, timeout=_TIMEOUT) as resp:
-                    raw = resp.read()
-                    return raw.decode('utf-8', 'replace')
+                if _requests is not None:
+                    r = _requests.request(
+                        'POST' if body is not None else 'GET', url,
+                        data=body, headers=req_headers, timeout=_TIMEOUT)
+                    if r.status_code == 200:
+                        return r.text
+                else:
+                    req = urllib.request.Request(url, data=body,
+                                                 headers=req_headers)
+                    with urllib.request.urlopen(req,
+                                                timeout=_TIMEOUT) as resp:
+                        return resp.read().decode('utf-8', 'replace')
             except Exception:
-                # IncompleteRead / RemoteDisconnected 等传输层异常：一律丢弃重发，
-                # 不返回残缺内容（残缺 JSON 无法解析，残缺 HTML 也会丢卡片）
-                if attempt < _retry - 1:
-                    time.sleep(1.0 * (attempt + 1))
+                pass
+            if attempt < _retry - 1:
+                time.sleep(1.0)
+        return None
+
+    # ---------------- edge 加密通道 ----------------
+
+    def _edge_hello(self, base, scope):
+        priv = int.from_bytes(_os.urandom(32), 'big') % (_P256_N - 1) + 1
+        pub = _p256_mul(priv)
+        pub_bytes = b'\x04' + pub[0].to_bytes(32, 'big') + \
+            pub[1].to_bytes(32, 'big')
+        status, text = self._raw_post_json(
+            base + _EDGE_ENDPOINTS[scope],
+            {'v': 1, 'type': 'hello', 'client_pub': _b64url(pub_bytes)})
+        if status != 200:
+            return None
+        try:
+            hello = json.loads(text)
+            server_pub = _b64url_dec(hello['server_pub'])
+            assert server_pub[0] == 4 and len(server_pub) == 65
+            point = (int.from_bytes(server_pub[1:33], 'big'),
+                     int.from_bytes(server_pub[33:65], 'big'))
+            shared = _p256_mul(priv, point)[0].to_bytes(32, 'big')
+            salt = _b64url_dec(hello['salt'])
+            info = '\n'.join(['dx150-edge-v1', scope, hello['site'],
+                              hello['kid'], hello['sid']])
+            session = {
+                'base': base, 'kid': hello['kid'], 'sid': hello['sid'],
+                'info': info, 'seq': 0,
+                'clock': int(hello['server_time']) - int(time.time()),
+                'req_key': _hkdf_sha256(shared, salt,
+                                        (info + '\nreq').encode()),
+                'res_key': _hkdf_sha256(shared, salt,
+                                        (info + '\nres').encode()),
+            }
+            self._edge_sessions[(base, scope)] = session
+            return session
+        except Exception:
+            return None
+
+    def _edge_call(self, base, scope, packet):
+        """加密通道调用，返回 inner body 文本或 None。"""
+        session = self._edge_sessions.get((base, scope))
+        if session is None:
+            session = self._edge_hello(base, scope)
+            if session is None:
+                return None
+        for _ in range(2):
+            session['seq'] += 1
+            seq = session['seq']
+            ts = int(time.time()) + session['clock']
+            iv = (0).to_bytes(8, 'big') + seq.to_bytes(4, 'big')
+            aad_req = ('%s\nreq\n%d\n%d' % (session['info'], seq, ts)
+                       ).encode()
+            plain = json.dumps({'request': packet}).encode('utf-8')
+            ct = _aes_gcm(session['req_key'], iv, plain, aad_req)
+            status, text = self._raw_post_json(
+                base + _EDGE_ENDPOINTS[scope],
+                {'v': 1, 'type': 'call', 'kid': session['kid'],
+                 'sid': session['sid'], 'seq': seq, 'ts': ts,
+                 'ciphertext': _b64url(ct)})
+            if status != 200:
+                # session_expired 等：重握手再试一次
+                self._edge_sessions.pop((base, scope), None)
+                session = self._edge_hello(base, scope)
+                if session is None:
+                    return None
+                continue
+            try:
+                result = json.loads(text)
+                aad_res = ('%s\nres\n%d\n%d' % (session['info'], seq, ts)
+                           ).encode()
+                dec = _aes_gcm(session['res_key'], iv,
+                               _b64url_dec(result['ciphertext']),
+                               aad_res, decrypt=True)
+                inner = json.loads(dec.decode('utf-8'))
+                if inner.get('status') != 200:
+                    return None
+                return _b64.b64decode(inner.get('body') or '').decode(
+                    'utf-8', 'replace')
+            except Exception:
+                return None
+        return None
+
+    def _edge_request(self, method, path, body_obj=None):
+        """业务请求：public 先试明文捷径，失败走加密；其余直接加密。
+        多镜像域依次尝试，成功域记为当前 base。"""
+        body = b'' if body_obj is None else json.dumps(
+            body_obj).encode('utf-8')
+        packet = {'method': method, 'path': path,
+                  'body': _b64.b64encode(body).decode(),
+                  'content_type': 'application/json' if body else ''}
+        scope = _edge_scope(path)
+        bases = [self._base] + [b for b in _BASES if b != self._base]
+        for base in bases:
+            text = None
+            if scope == 'public':
+                status, resp = self._raw_post_json(
+                    base + _EDGE_ENDPOINTS['public'], packet,
+                    {'X-HG-Public-JSON': '1'})
+                if status == 200 and resp and not resp.lstrip().startswith('<'):
+                    text = resp
+            if text is None:
+                text = self._edge_call(base, scope, packet)
+            if text:
+                self._base = base
+                return text
         return None
 
     def _api(self, path):
-        for base in (_BASE, _FALLBACK_BASE):
-            text = self._http(base + path)
-            if text:
-                try:
-                    obj = json.loads(text)
-                except Exception:
-                    continue
-                if isinstance(obj, dict) and 'data' in obj:
-                    return obj['data']
-                return obj
+        text = self._edge_request('GET', path)
+        if text:
+            try:
+                obj = json.loads(text)
+            except Exception:
+                return None
+            if isinstance(obj, dict) and 'data' in obj:
+                return obj['data']
+            return obj
         return None
 
     def _api_post(self, path, data=None):
-        for base in (_BASE, _FALLBACK_BASE):
-            text = self._http(base + path, data=data if data is not None else {})
-            if text:
-                try:
-                    obj = json.loads(text)
-                except Exception:
-                    continue
-                if isinstance(obj, dict) and 'data' in obj:
-                    return obj['data']
-                return obj
+        text = self._edge_request('POST', path,
+                                  data if data is not None else {})
+        if text:
+            try:
+                obj = json.loads(text)
+            except Exception:
+                return None
+            if isinstance(obj, dict) and 'data' in obj:
+                return obj['data']
+            return obj
         return None
 
     # ---------------- T4 ----------------
@@ -353,7 +665,16 @@ class Spider(object):
         pg = int(pg or 1)
         if tid.startswith('tag:'):
             slug = tid[4:]
-            html = self._http('%s/tag/%s/?page=%d' % (_BASE, slug, pg))
+            data = self._api('/api/videos/tag/%s?page=%d&size=20'
+                             % (slug, pg))
+            if isinstance(data, dict) and data.get('items'):
+                vods = [v for v in (_vod(it) for it in data['items']) if v]
+                pag = data.get('pagination') or {}
+                return {'list': vods, 'page': pg,
+                        'pagecount': int(pag.get('pages') or 999),
+                        'limit': 20,
+                        'total': int(pag.get('total') or len(vods))}
+            html = self._http('%s/tag/%s/?page=%d' % (self._base, slug, pg))
             vods = []
             if html:
                 cards = _CARD_RE.findall(html)
@@ -467,7 +788,7 @@ class Spider(object):
             return {'parse': 0, 'url': '', 'header': {}}
         streams = data.get('streams') or {}
         url = streams.get('main') or streams.get('preview') or ''
-        header = {'User-Agent': _UA, 'Referer': _BASE + '/'}
+        header = {'User-Agent': _UA, 'Referer': self._base + '/'}
         cdn = data.get('cdn') or {}
         if cdn.get('m3u8Enabled') and cdn.get('authKey') and cdn.get('authValue'):
             header[cdn['authKey']] = cdn['authValue']
@@ -489,10 +810,16 @@ class Spider(object):
         if not url or url.startswith('http://127.0.0.1'):
             return [404, 'text/plain', b'']
         try:
-            req = urllib.request.Request(url, headers={
-                'User-Agent': _UA, 'Referer': _BASE + '/'})
-            with urllib.request.urlopen(req, timeout=_TIMEOUT) as resp:
-                body = resp.read()
+            if _requests is not None:
+                r = _requests.get(url, headers={
+                    'User-Agent': _UA, 'Referer': self._base + '/'},
+                    timeout=_TIMEOUT)
+                body = r.content if r.status_code == 200 else b''
+            else:
+                req = urllib.request.Request(url, headers={
+                    'User-Agent': _UA, 'Referer': self._base + '/'})
+                with urllib.request.urlopen(req, timeout=_TIMEOUT) as resp:
+                    body = resp.read()
         except Exception:
             return [404, 'text/plain', b'']
         if not body:

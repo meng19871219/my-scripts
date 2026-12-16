@@ -15,6 +15,10 @@
 # 并传 proxies=self.session.proxies or None。
 # 未动：homeContent、homeVideoContent、categoryContent、searchContent、
 # _parse_cards、播放提取逻辑。m3u8 实测无 Referer 也能通（200 #EXTM3U）。
+# 2026-12-16 复测：yaseporn.com 域名已过期（whois expiration 2026-12-09），
+# 现为 NameSilo/ParkLogic 停放页（Redirecting.../namelino-expire），所有路径回同一停放页；
+# www/.xyz/.buzz/.net/.cc/.top/.vip 等候选镜像均连不上，hsck.net/hsck01.net 是另一套模板
+# （已有 huangsecangku_hsck_tv.py 覆盖）。暂无同结构新域名，代码保留待域名恢复/新址出现再改 host。
 import re, json, requests
 from urllib.parse import quote
 from base.spider import Spider

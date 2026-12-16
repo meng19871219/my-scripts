@@ -95,7 +95,9 @@ class Spider(Spider):
         if now - self._last < 0.5:
             time.sleep(0.5 - (now - self._last))
         self._last = time.time()
-        headers = {"User-Agent": UA, "Referer": referer or (HOST + "/"),
+        # 注意：不能带 Referer。2026-12-16 新加坡机实测：带 Referer（www/裸域均）
+        # 触发 Cloudflare 403 "Just a moment..."，只带 UA+Accept-Language 为 200。
+        headers = {"User-Agent": UA,
                    "Accept-Language": "en-US,en;q=0.9"}
         if requests is not None:
             if self._sess is None:

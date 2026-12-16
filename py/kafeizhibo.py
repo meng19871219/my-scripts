@@ -18,11 +18,13 @@ class Spider:
         return []
 
     def init(self, extend=""):
-        self.host = "https://kafeizhibo.com"
+        # 2026-12-16：kafeizhibo.com 已 302 跳 www.kafeizhibo.cc/ 且丢路径，
+        # API 请求被跳成首页 HTML 导致空列表；新域名下 /api/v1/* 正常返回 JSON。
+        self.host = "https://www.kafeizhibo.cc"
         self.headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
             "Accept": "application/json, text/plain, */*",
-            "Referer": "https://kafeizhibo.com/live/all"
+            "Referer": "https://www.kafeizhibo.cc/live/all"
         }
 
     def log(self, msg):

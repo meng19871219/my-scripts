@@ -1,6 +1,10 @@
 # 汤头条
-# MacCMS 模板站，当前活镜像 cyb.ttt5.best（域名会轮换，失效时找新镜像）
-# 游客直拉视频页拿明文 m3u8：const rawUrl = '<m3u8>'，无登录、无签名、无 VIP 墙
+# MacCMS 模板站，当前活镜像 ygj.ttt5.fit（域名会轮换，失效时找新镜像）
+# 2026-12-16：cyb.ttt5.best 已跳 ygj.ttt5.fit；分类/详情页有 JS cookie 验证，
+# 不带 _vpass=1 返回 429 验证页（列表空），带上即 200。旧 .best 域名 cookie
+# 域不匹配跳过去仍 429，故基址直接用 .fit。
+# 游客直拉视频页拿明文 m3u8：<textarea id="__v3_u"><m3u8></textarea>
+# （旧版 const rawUrl = '<m3u8>'，2026-12-16 已改版，两种都兼容），无登录、无签名
 # 12 分类 /vodtype/<id>-<pg>.html，72 条/页；搜索 /s/<关键词>.html
 # 列表无时长，备注为空；详情页无封面，封面取列表缓存
 # 注意：fqm3u8.cc 型清单含约 28 秒广告分片（开头+中间），可接受
@@ -20,8 +24,8 @@ import urllib.request
 import zlib
 from http.client import IncompleteRead
 
-BASE = "https://cyb.ttt5.best"
-FALLBACKS = ["https://ttt5.best", "https://www.ttt5.best"]
+BASE = "https://ygj.ttt5.fit"
+FALLBACKS = ["https://ttt5.fit"]
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
@@ -57,17 +61,33 @@ class Spider(BaseSpider):
 
     # ---------- http ----------
     def _http(self, url, retry=3):
+        # 用 requests（影匣只拦截 requests 的代理/CF 中继，urllib 真机绕不过）；
+        # _vpass=1 是站方 JS 验证 cookie，不带分类/详情页 429。
+        headers = {
+            "User-Agent": UA,
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "zh-CN,zh;q=0.9",
+            "Referer": self._base + "/",
+            "Cookie": "_vpass=1",
+        }
+        try:
+            import requests
+            for _ in range(retry):
+                try:
+                    r = requests.get(url, headers=headers, timeout=20)
+                    if r.status_code == 200 and r.text:
+                        return r.text
+                except Exception:
+                    continue
+            return ""
+        except Exception:
+            pass
         last = None
         for _ in range(retry):
             try:
-                req = urllib.request.Request(url, headers={
-                    "User-Agent": UA,
-                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                    "Accept-Language": "zh-CN,zh;q=0.9",
-                    "Accept-Encoding": "gzip, deflate",
-                    "Referer": self._base + "/",
-                    "Connection": "keep-alive",
-                })
+                req = urllib.request.Request(url, headers=dict(
+                    headers, **{"Accept-Encoding": "gzip, deflate",
+                                "Connection": "keep-alive"}))
                 with urllib.request.urlopen(req, timeout=20) as r:
                     raw = r.read()
             except IncompleteRead as e:
@@ -131,6 +151,16 @@ class Spider(BaseSpider):
                 out.append(it)
         return out
 
+    def _extract_play(self, html):
+        m = re.search(r'<textarea[^>]*id="__v3_u"[^>]*>([^<]+)</textarea>', html)
+        if m:
+            return m.group(1).strip()
+        m = re.search(r"const rawUrl\s*=\s*'([^']+)'", html)
+        if m:
+            return m.group(1).strip()
+        m = re.search(r"(https?://[^\s\"'<>\\]+\.m3u8[^\s\"'<>\\]*)", html)
+        return m.group(1).strip() if m else ""
+
     def _pagecount(self, html, catid):
         # 尾页链接 /vodtype/<id>-<N>.html
         pages = re.findall(r"vodtype/%s-(\d+)\.html" % catid, html)
@@ -164,8 +194,13 @@ class Spider(BaseSpider):
     def detailContent(self, ids):
         vid = ids[0] if isinstance(ids, list) else ids
         html = self._http(self._base + "/%s.html" % vid)
-        if not html or "rawUrl" not in html:
-            html = self._get("/%s.html" % vid)
+        if not self._extract_play(html):
+            for b in FALLBACKS:
+                h = self._http(b + "/%s.html" % vid)
+                if self._extract_play(h):
+                    self._base = b
+                    html = h
+                    break
         name = ""
         m = re.search(r"<title>(.*?)</title>", html, re.S)
         if m:
@@ -173,8 +208,10 @@ class Spider(BaseSpider):
         if not name:
             name = self._cache.get(vid, {}).get("name", vid)
         pic = self._cache.get(vid, {}).get("pic", "")
-        m = re.search(r"const rawUrl\s*=\s*'([^']+)'", html)
-        play_url = m.group(1).strip() if m else ""
+        if not pic:
+            m = re.search(r'<textarea[^>]*id="__v3_p"[^>]*>([^<]+)</textarea>', html)
+            pic = m.group(1).strip() if m else ""
+        play_url = self._extract_play(html)
         vod = {
             "vod_id": vid,
             "vod_name": name,
@@ -192,9 +229,9 @@ class Spider(BaseSpider):
         # 兜底：id 是视频 id 时现拉详情页
         vid = url.split("$")[-1] if "$" in url else url
         html = self._http(self._base + "/%s.html" % vid)
-        m = re.search(r"const rawUrl\s*=\s*'([^']+)'", html)
-        if m:
-            return {"parse": 0, "url": m.group(1).strip(), "header": {"User-Agent": UA}}
+        play_url = self._extract_play(html)
+        if play_url:
+            return {"parse": 0, "url": play_url, "header": {"User-Agent": UA}}
         return {"parse": 0, "url": url, "header": {"User-Agent": UA}}
 
     def searchContent(self, key, quick, pg="1"):

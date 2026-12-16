@@ -8,7 +8,7 @@ from base.spider import Spider
 # 分页：第 2 页 https://223r4e.hdys.net/vodshow/oumeizhongzi--------2---.html
 #      第 38 页 https://223r4e.hdys.net/vodshow/oumeizhongzi--------38---.html
 # 详情链接：/voddetail<数字>.html，如 /voddetail31721.html
-# 封面：https://a.7976.top/upload/vod/<日期>-1/<32位十六进制>.jpg
+# 封面：https://aa.3010.top/upload/vod/<日期>-1/<32位十六进制>.jpg（2026-12-16 实测封面域名已由 7976.top 换成 aa.3010.top，旧白名单把整页过滤空）
 # 播放页：/vodplay/<影片ID>-<线路>-<集数>.html，如 /vodplay/31721-1-1.html，只有 1 集
 # 播放地址（2026-12-04 实测）：播放页里有 player_data JSON，url 字段是 base64 编码
 # 的 URL 编码字符串，解码后是 cdn.2767.org 的直链 index.m3u8（HTTP 200，
@@ -128,12 +128,12 @@ class Spider(Spider):
                 if not pic: pic = self._pic(tag + inner)
             if not pic: pic = self._pic(window)
             name = max(names, key=len) if names else ""
-            name = re.sub(r'\s+', " ", name).strip()
+            name = re.sub(r'\s+', " ", html.unescape(name)).strip()
             if not name or len(name) < 2: continue
             if self._is_ad(href + name): continue
             if not pic: continue
             if self._is_ad(pic) or self._is_bad_url(pic): continue
-            if "7976.top" not in pic and "hdys.net" not in pic: continue
+            if "/upload/vod/" not in pic and "hdys.net" not in pic: continue
             seen.add(href)
             txt_window = re.sub(r'<img[^>]+>', '', text[m.start():m.start() + 1500])
             dm = re.search(r'(\d{1,2}:\d{2}:\d{2})', txt_window)
@@ -185,7 +185,9 @@ class Spider(Spider):
         # 播放地址：/vodplay/<ID>-<线路>-<集数>.html，按线路分组，实测只有 1 条线路、1 集
         plays = {}
         for raw, vid, line, ep in re.findall(r'href=["\']([^"\']*?/vodplay/(\d+)-(\d+)-(\d+)\.html)["\']', text):
-            plays.setdefault(line, []).append((ep, self._fix(raw)))
+            item = (ep, self._fix(raw))
+            if item not in plays.setdefault(line, []):
+                plays[line].append(item)
         if not plays:
             vid = re.search(r'/voddetail(\d+)\.html', did)
             if vid: plays = {"1": [("1", self._fix("/vodplay/%s-1-1.html" % vid.group(1)))]}

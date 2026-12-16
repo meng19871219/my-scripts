@@ -265,12 +265,17 @@ SITES = {
 
 }
 
-SITE_ORDER = ["6chua", "nat", "hjavp", "jjj", "mega"]
+# 2026-12-16 实测：6chua/nat/jjj 对部分 IP 返回 Cloudflare 403 验证页
+# （www 与裸域、/zh/ 与英文版都可能中招，手机 IP 通常正常），
+# hjavp/mega 稳定 200，故排前面保证首屏分类有内容。
+SITE_ORDER = ["hjavp", "mega", "6chua", "jjj", "nat"]
 _PAGE_SIZE_HINT = 20
 
 class Spider(Spider):
     def __init__(self):
-        self._sess = None
+        import threading
+        self._tls = threading.local()
+        self._lock = threading.Lock()
         self._last = 0.0
 
     def init(self, extend=""):
@@ -278,32 +283,44 @@ class Spider(Spider):
 
     # ---------- 网络 ----------
     def _fetch(self, url, host, referer=True):
-        now = time.time()
-        if now - self._last < 0.5:
-            time.sleep(0.5 - (now - self._last))
-        self._last = time.time()
+        with self._lock:
+            now = time.time()
+            wait = 0.5 - (now - self._last)
+            self._last = now + max(wait, 0)
+        if wait > 0:
+            time.sleep(wait)
         headers = {"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"}
         # 有的站必须带 Referer（如 6chua，不带就 403），有的站带了 Referer
         # 反而会断流/403（如 newasiantube），所以按站配置（no_referer）。
         if referer:
             headers["Referer"] = host + "/"
-        # 站方偶尔会抽风（连续请求时 429/5xx），失败一次后等 2 秒重试一次
+        # 5xx/网络抖动重试一次；403 是 Cloudflare 验证页（JS 挑战，
+        # requests 过不了），重试只会白等，立即抛给上层换域名/语言版。
         last_err = None
-        for _ in range(2):
+        for attempt in range(2):
             try:
                 if requests is not None:
-                    if self._sess is None:
-                        self._sess = requests.Session()
-                    r = self._sess.get(url, headers=headers, timeout=25)
+                    sess = getattr(self._tls, "sess", None)
+                    if sess is None:
+                        sess = requests.Session()
+                        self._tls.sess = sess
+                    r = sess.get(url, headers=headers, timeout=15)
+                    if r.status_code == 403:
+                        raise RuntimeError("403 cf-challenge %s" % url)
                     r.raise_for_status()
+                    if "Just a moment" in r.text[:2000]:
+                        raise RuntimeError("cf-challenge %s" % url)
                     return r.text
                 import urllib.request
                 req = urllib.request.Request(url, headers=headers)
-                with urllib.request.urlopen(req, timeout=25) as resp:
+                with urllib.request.urlopen(req, timeout=15) as resp:
                     return resp.read().decode("utf-8", "ignore")
             except Exception as e:
                 last_err = e
-                time.sleep(2)
+                if "403" in str(e) or "cf-challenge" in str(e):
+                    break
+                if attempt == 0:
+                    time.sleep(1)
         raise last_err
 
     # ---------- 解析 ----------
@@ -345,16 +362,41 @@ class Spider(Spider):
         """列表页优先走站方的中文版（/zh/，标题是机翻中文），
         中文版打不开（6chua 的 /zh/ 有时会 403）再退回英文版。
         两版都打不开（比如网络抽风）时返回空串，调用方按空列表处理，
-        不让一次网络抖动把整个分类页拖垮。"""
-        try:
-            return self._fetch(url_zh, cfg["host"],
-                               referer=not cfg.get("no_referer"))
-        except Exception:
+        不让一次网络抖动把整个分类页拖垮。
+        2026-12-16：www 子域被 Cloudflare 挑战时裸域有时能通（反之亦然），
+        故 zh(www) → en(www) → en(裸域) 依次兜底。"""
+        host = cfg["host"]
+        if "://www." in host:
+            alt = host.replace("://www.", "://", 1)
+        else:
+            alt = host.replace("://", "://www.", 1)
+        for url, h in ((url_zh, host), (url_en, host),
+                       (url_en.replace(host, alt, 1), alt)):
             try:
-                return self._fetch(url_en, cfg["host"],
+                html = self._fetch(url, h,
                                    referer=not cfg.get("no_referer"))
+                if html and any(k in html for k in
+                                ("/c/?", "?v=", "?video=", "?content=")):
+                    return html
             except Exception:
-                return ""
+                continue
+        return ""
+
+
+    def _fetch_page(self, cfg, href):
+        """详情/播放页：主域名被 CF 挑战时换 www/裸域再试。"""
+        host = cfg["host"]
+        alt = (host.replace("://www.", "://", 1) if "://www." in host
+               else host.replace("://", "://www.", 1))
+        last = None
+        for h in (host, alt):
+            url = href if href.startswith("http") else h + href
+            try:
+                return self._fetch(url, h,
+                                   referer=not cfg.get("no_referer"))
+            except Exception as e:
+                last = e
+        raise last
 
     def _tag_vod(self, key, vod):
         # 把列表里已翻译好的中文标题编进 vod_id，这样详情页也能
@@ -472,8 +514,7 @@ class Spider(Spider):
                "vod_remarks": "", "vod_content": "",
                "vod_play_from": cfg["name"], "vod_play_url": ""}
         try:
-            url = href if href.startswith("http") else cfg["host"] + href
-            html = self._fetch(url, cfg["host"], referer=not cfg.get("no_referer"))
+            html = self._fetch_page(cfg, href)
             title = ""
             for pat in cfg["detail_title"]:
                 tm = re.search(pat, html)
@@ -537,8 +578,7 @@ class Spider(Spider):
         key, href, _zh_title = self._split_vod_id(id)
         cfg = SITES[key]
         try:
-            url = href if href.startswith("http") else cfg["host"] + href
-            html = self._fetch(url, cfg["host"], referer=not cfg.get("no_referer"))
+            html = self._fetch_page(cfg, href)
             m = re.search(r'<source[^>]+src="(https?://[^"]+\.m3u8[^"]*)"', html)
             if not m:
                 m = re.search(r"(https?://[^\"' ]+\.m3u8[^\"' ]*)", html)

@@ -2,12 +2,23 @@
 # by @嗷呜
 # 温馨提示：搜索只能搜拼音联想
 # 播放需要挂代理
+import hashlib
 import sys
 import time
 import uuid
-from Crypto.Hash import MD5
+
+import requests
+
 sys.path.append('..')
-from base.spider import Spider
+try:
+    from base.spider import Spider
+except Exception:
+    class Spider(object):
+        def getCache(self, k):
+            return getattr(self, '_c', {}).get(k)
+
+        def setCache(self, k, v):
+            self.__dict__.setdefault('_c', {})[k] = v
 
 
 class Spider(Spider):
@@ -33,9 +44,16 @@ class Spider(Spider):
 
     headers = {'User-Agent': 'okhttp/3.11.0'}
 
+    def _post(self, url, json=None, headers=None):
+        # 必须以 JSON body 发：宿主 base.spider.post 若不转发 json=（只发 data），
+        # 服务端返回加密串而非 JSON，.json() 抛 JSONDecodeError（2026-12-16 实测）。
+        # 直接用 requests（影匣拦截 requests 代理），不依赖宿主 post 实现。
+        return requests.post(url, json=json, headers=headers or self.headers,
+                             timeout=20)
+
     def homeContent(self, filter):
         body = {'token': self.token, 'authcode': self.code}
-        data = self.post(f'{self.host}/hr_1_1_0/apptvapi/web/index.php/video/filter-header', json=self.getbody(body),
+        data = self._post(f'{self.host}/hr_1_1_0/apptvapi/web/index.php/video/filter-header', json=self.getbody(body),
                          headers=self.headers).json()
         result = {}
         classes = []
@@ -59,15 +77,16 @@ class Spider(Spider):
 
     def homeVideoContent(self):
         body = {'token': self.token, 'authcode': self.code}
-        data = self.post(f'{self.host}/hr_1_1_0/apptvapi/web/index.php/video/index-tv', json=self.getbody(body),
+        data = self._post(f'{self.host}/hr_1_1_0/apptvapi/web/index.php/video/index-tv', json=self.getbody(body),
                          headers=self.headers).json()
         return {'list': self.getlist(data['data'][0]['banner'])}
 
     def categoryContent(self, tid, pg, filter, extend):
+        extend = extend or {}
         body = {'token': self.token, 'authcode': self.code, 'channel_id': tid, 'area': extend.get('area', '0'),
                 'year': extend.get('year', '0'), 'sort': extend.get('sort', '0'), 'tag': extend.get('tag', 'hot'),
                 'status': extend.get('status', '0'), 'page_num': pg, 'page_size': '24'}
-        data = self.post(f'{self.host}/hr_1_1_0/apptvapi/web/index.php/video/filter-video', json=self.getbody(body),
+        data = self._post(f'{self.host}/hr_1_1_0/apptvapi/web/index.php/video/filter-video', json=self.getbody(body),
                          headers=self.headers).json()
         result = {}
         result['list'] = self.getlist(data['data']['list'])
@@ -80,7 +99,7 @@ class Spider(Spider):
     def detailContent(self, ids):
         ids = ids[0].split('@')
         body = {'token': self.token, 'authcode': self.code, 'channel_id': ids[0], 'video_id': ids[1]}
-        data = self.post(f'{self.host}/hr_1_1_0/apptvapi/web/index.php/video/detail', json=self.getbody(body),
+        data = self._post(f'{self.host}/hr_1_1_0/apptvapi/web/index.php/video/detail', json=self.getbody(body),
                          headers=self.headers).json()
         vdata = {}
         for k in data['data']['chapters']:
@@ -100,7 +119,7 @@ class Spider(Spider):
 
     def searchContent(self, key, quick, pg="1"):
         body = {'token': self.token, 'authcode': self.code, 'keyword': key, 'page_num': pg}
-        data = self.post(f'{self.host}/hr_1_1_0/apptvapi/web/index.php/search/letter-result', json=self.getbody(body),
+        data = self._post(f'{self.host}/hr_1_1_0/apptvapi/web/index.php/search/letter-result', json=self.getbody(body),
                          headers=self.headers).json()
         return {'list': self.getlist(data['data']['list'])}
 
@@ -122,16 +141,22 @@ class Spider(Spider):
         pass
 
     def getuserinfo(self):
-        data = self.post(f'{self.host}/hr_1_1_0/apptvapi/web/index.php/user/auth-login', json=self.getbody(),
+        data = self._post(f'{self.host}/hr_1_1_0/apptvapi/web/index.php/user/auth-login', json=self.getbody(),
                          headers=self.headers).json()
         v = data['data']
         return v['user_token'], v['authcode']
 
     def getuid(self):
-        uid = self.getCache('uid')
+        try:
+            uid = self.getCache('uid')
+        except Exception:
+            uid = None
         if not uid:
             uid = str(uuid.uuid4())
-            self.setCache('uid', uid)
+            try:
+                self.setCache('uid', uid)
+            except Exception:
+                pass
         return uid
 
     def getbody(self, json_data=None):
@@ -147,9 +172,7 @@ class Spider(Spider):
         return json_data
 
     def md5(self, text):
-        h = MD5.new()
-        h.update(text.encode('utf-8'))
-        return h.hexdigest()
+        return hashlib.md5(text.encode('utf-8')).hexdigest()
 
     def getlist(self, data):
         videos = []

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# oxoxVideos (https://www.oxoxvideos11.top/video/)
+# oxoxVideos (https://www.oxoxvideos14.top/video/，2026-12-16 实测 11 域名过期页指向 14，结构不变)
 # 站点结构(实测 2026-10-13):
 #   分类: /video/category/{分类名}?page=N (中文 URL 编码), 每页 16 条
 #   卡片: div.data > a[href=/video/player/{id}] > div.img > img + p.title
@@ -7,13 +7,15 @@
 #         <video id="video" data-src="base64(m3u8)"> atob 解码即直链
 #   搜索: /video/search/?keyword={kw}&page=N
 import base64
-import gzip
 import json
 import re
 import time
 import urllib.parse
-import urllib.request
-from http.cookiejar import CookieJar
+
+try:
+    import requests
+except Exception:
+    requests = None
 
 try:
     from base.spider import Spider as BaseSpider
@@ -60,8 +62,8 @@ _CATS = [
 class Spider(BaseSpider):
     def __init__(self):
         super(Spider, self).__init__()
-        self.site_url = "https://www.oxoxvideos11.top"
-        self._cj = CookieJar()
+        self.site_url = "https://www.oxoxvideos14.top"
+        self._session = requests.Session() if requests else None
         self.headers = {
             "User-Agent": "Mozilla/5.0 (Linux; Android 13; Redmi K70) AppleWebKit/537.36 "
                           "(KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36",
@@ -85,17 +87,11 @@ class Spider(BaseSpider):
     def _fetch(self, url, timeout=12):
         for _ in range(2):
             try:
-                req = urllib.request.Request(url, headers=self.headers)
-                opener = urllib.request.build_opener(
-                    urllib.request.HTTPCookieProcessor(self._cj))
-                resp = opener.open(req, timeout=timeout)
-                raw = resp.read()
-                if "gzip" in resp.headers.get("Content-Encoding", ""):
-                    try:
-                        raw = gzip.decompress(raw)
-                    except Exception:
-                        pass
-                return raw.decode("utf-8", "ignore")
+                if self._session is not None:
+                    r = self._session.get(url, headers=self.headers, timeout=timeout)
+                    r.encoding = "utf-8"
+                    return r.text or ""
+                return ""
             except Exception:
                 time.sleep(0.5)
         return ""

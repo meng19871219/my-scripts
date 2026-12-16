@@ -79,6 +79,11 @@ import urllib.parse
 import urllib.request
 
 try:
+    import requests as _requests
+except Exception:
+    _requests = None
+
+try:
     from base.spider import Spider as BaseSpider
 except ImportError:
     try:
@@ -271,11 +276,16 @@ class Spider(BaseSpider):
     PER_PAGE = 20
     SALT = "a2ef62227536ab01"
     # init host 列表（轮询；base 自带 /api 后缀）
+    # 2026-12-16：旧 init 域（ndsgnw/ylapi2028）已轮换，新 bundle
+    # (assets/index-D9VgQ75p.js) 主列表为 dmnbcxv/youhaodx，
+    # 兜底 akqgmf/ylapi9527；全挂时再从入口 JS 自动发现（见 _discover_init）。
     INIT_HOSTS = [
-        "https://wyinit.al.ndsgnw.com/api",
-        "https://init.ylapi2028.com/api",
+        "https://wyinit.al.dmnbcxv.com/api",
+        "https://wyinit.youhaodx.com/api",
         "https://wyinit.al.akqgmf.com/api",
         "https://wyinit.ylapi9527.com/api",
+        "https://wyinit.al.ndsgnw.com/api",
+        "https://init.ylapi2028.com/api",
     ]
     # /video/index 挂了时的兜底分类（2026-11-26 实站核对）
     FALLBACK_CATS = [
@@ -316,19 +326,23 @@ class Spider(BaseSpider):
         self._cover_cache = {}
 
     # ── 基础请求 ──────────────────────────────────────────
-    def _http_post(self, url, data, headers):
-        last = b""
-        for _ in range(2):
+    def _http_post(self, url, data, headers, timeout=None, retries=2):
+        # 必须用 requests：影匣只拦截 requests 的代理/CF 中继，
+        # urllib 在真机会绕过代理导致列表为空（2026-12-09 教训）。
+        timeout = timeout or self.TIMEOUT
+        for _ in range(retries):
             try:
+                if _requests is not None:
+                    r = _requests.post(url, data=data, headers=headers,
+                                       timeout=timeout)
+                    return r.content if r.status_code == 200 else b""
                 req = urllib.request.Request(url, data=data, headers=headers,
                                              method="POST")
-                with urllib.request.urlopen(req, timeout=self.TIMEOUT) as resp:
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
                     return resp.read()
-            except urllib.error.HTTPError:
-                return b""
             except Exception:
                 time.sleep(0.5)
-        return last
+        return b""
 
     # ── 封面：cover.jpg 取回 → 解密 → data URI ──────────────────
     def _http_get(self, url):
@@ -336,6 +350,9 @@ class Spider(BaseSpider):
         h = {"User-Agent": self.UA, "Referer": self.REFERER}
         for _ in range(2):
             try:
+                if _requests is not None:
+                    r = _requests.get(url, headers=h, timeout=self.TIMEOUT)
+                    return r.content if r.status_code == 200 else b""
                 req = urllib.request.Request(url, headers=h, method="GET")
                 with urllib.request.urlopen(req, timeout=self.TIMEOUT) as resp:
                     return resp.read()
@@ -385,7 +402,8 @@ class Spider(BaseSpider):
             it["vod_pic"] = uri
         return items
 
-    def _post(self, url, body, token=None, uid=None):
+    def _post(self, url, body, token=None, uid=None, timeout=None,
+              retries=2):
         t = int(time.time())
         pathname = urllib.parse.urlparse(url).path
         sign = hashlib.md5(("%s?time=%d&%s" % (pathname, t, self.SALT)
@@ -398,7 +416,8 @@ class Spider(BaseSpider):
             h["Access-Token"] = token
         if uid:
             h["uid"] = str(uid)
-        return self._http_post(url, data, h)
+        return self._http_post(url, data, h, timeout=timeout,
+                               retries=retries)
 
     @staticmethod
     def _parse_resp(raw):
@@ -418,12 +437,34 @@ class Spider(BaseSpider):
             return None
 
     # ── 游客初始化（懒调，init 内零网络） ───────────────────
-    def _do_init(self):
+    def _discover_init(self):
+        """init 域轮换兜底：抓入口 HTML 找 index-*.js，再从 bundle
+        里提取 wyinit 域名（JS 须经入口域取，CDN 域常被墙）。"""
+        try:
+            html = self._http_get(self.HOST + "/").decode("utf-8", "ignore")
+            m = re.search(r"assets/(index-[A-Za-z0-9_-]+\.js)", html)
+            if not m:
+                return []
+            js = self._http_get(
+                self.HOST + "/assets/" + m.group(1)).decode("utf-8", "ignore")
+            hosts = []
+            for h in re.findall(r"https://[a-z0-9.-]+/api", js):
+                if h not in hosts and h not in self.INIT_HOSTS:
+                    hosts.append(h)
+            return hosts
+        except Exception:
+            return []
+
+    def _do_init(self, _discovered=False):
         body = {"system": "3", "mobile_model": "unknown",
                 "system_version": "unknown", "new_live": "1"}
-        for host in self.INIT_HOSTS:
+        hosts = list(self.INIT_HOSTS)
+        if _discovered:
+            hosts = self._discover_init() + hosts
+        for host in hosts:
             url = host.rstrip("/") + "/player/do_init_h5"
-            env = self._parse_resp(self._post(url, body))
+            env = self._parse_resp(self._post(url, body, timeout=6,
+                                                  retries=1))
             if env and env.get("code") == 1 and isinstance(env.get("data"), dict):
                 d = env["data"]
                 api = (d.get("api_url") or "").rstrip("/")
@@ -437,12 +478,21 @@ class Spider(BaseSpider):
                 self._uid = str(pi.get("uid") or "")
                 self._inited = True
                 return True
+        if not _discovered:
+            return self._do_init(_discovered=True)
         return False
 
     def _ensure_init(self):
         if self._inited and self._api_base:
             return True
-        return self._do_init()
+        # 失败缓存 60s：否则 home/category/search 每调一次就把
+        # 全部 init 域重试一轮，表现为长时间卡死。
+        if time.time() - getattr(self, "_init_fail_ts", 0) < 60:
+            return False
+        ok = self._do_init()
+        if not ok:
+            self._init_fail_ts = time.time()
+        return ok
 
     def _call(self, path, body=None, retry_auth=True):
         """调运行时 API，成功返回 data；失败返回 None。
