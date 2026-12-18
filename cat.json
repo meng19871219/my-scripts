@@ -1,9 +1,9 @@
 {
  "sites": [
   {
-   "api": "./py/xmovix_marc_dorcel.py",
+   "api": "./py/xmovix_marc_dorcel2.py",
    "filterable": 1,
-   "key": "xmovix_marc_dorcel",
+   "key": "xmovix_marc_dorcel2",
    "name": "Marc Dorcel",
    "quickSearch": 1,
    "searchable": 1,
