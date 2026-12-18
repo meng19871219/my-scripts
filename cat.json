@@ -10,10 +10,10 @@
       "type": 3
     },
     {
-      "key": "heiliao",
+      "key": "heiliao2",
       "name": "黑料网",
       "type": 3,
-      "api": "./py/heiliao.py",
+      "api": "./py/heiliao2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0
