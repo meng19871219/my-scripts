@@ -46,9 +46,9 @@
    "type": 3
   },
   {
-   "api": "./py/sexempire_marc12.py",
+   "api": "./py/sexempire_marc13.py",
    "filterable": 1,
-   "key": "sexempire_marc12",
+   "key": "sexempire_marc13",
    "name": "SexEmpire·Marc",
    "quickSearch": 1,
    "searchable": 1,
