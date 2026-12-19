@@ -37,6 +37,15 @@
       "filterable": 1
     },
     {
+      "key": "manko",
+      "name": "Manko",
+      "type": 3,
+      "api": "./py/manko.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
       "api": "./py/pornhoarder_marc4.py",
       "filterable": 1,
       "key": "pornhoarder_marc4",
