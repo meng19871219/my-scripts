@@ -22,7 +22,7 @@
       "key": "huangguo1",
       "name": "黄果短剧",
       "type": 3,
-      "api": "./py/huangguo1.py",
+      "api": "./py/huangguo2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0
