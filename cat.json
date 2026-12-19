@@ -28,6 +28,15 @@
       "filterable": 0
     },
     {
+      "key": "getav",
+      "name": "GetAV",
+      "type": 3,
+      "api": "./py/getav.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
       "api": "./py/pornhoarder_marc4.py",
       "filterable": 1,
       "key": "pornhoarder_marc4",
