@@ -31,7 +31,7 @@
       "key": "getav",
       "name": "GetAV",
       "type": 3,
-      "api": "./py/getav.py",
+      "api": "./py/getav2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
