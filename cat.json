@@ -766,15 +766,6 @@
       "filterable": 1
     },
     {
-      "key": "huangguo_ai",
-      "name": "黄果AI",
-      "type": 3,
-      "api": "./py/huangguo_ai.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "fkbae",
       "name": "fkbae",
       "type": 3,
@@ -2489,24 +2480,6 @@
       "name": "麻豆影院",
       "type": 3,
       "api": "./py/madouyingyuan.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "huangguoduanju",
-      "name": "黄果短剧",
-      "type": 3,
-      "api": "./py/huangguoduanju.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "huangguoduanju_2",
-      "name": "黄果短剧",
-      "type": 3,
-      "api": "./py/huangguoduanju_2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
