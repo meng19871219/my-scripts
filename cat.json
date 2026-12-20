@@ -526,7 +526,7 @@
       "key": "xxxfollow",
       "name": "XXXfollow",
       "type": 3,
-      "api": "./py/xxxfollow.py",
+      "api": "./py/xxxfollow_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -742,7 +742,7 @@
       "key": "myfreecams",
       "name": "MyFreeCams",
       "type": 3,
-      "api": "./py/myfreecams.py",
+      "api": "./py/myfreecams_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -778,7 +778,7 @@
       "key": "duanju_hongguohuangju",
       "name": "红果黄剧",
       "type": 3,
-      "api": "./py/duanju_hongguohuangju.py",
+      "api": "./py/duanju_hongguohuangju_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -787,7 +787,7 @@
       "key": "fkbae",
       "name": "fkbae",
       "type": 3,
-      "api": "./py/fkbae.py",
+      "api": "./py/fkbae_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -1120,7 +1120,7 @@
       "key": "1234_yingshi",
       "name": "1234影视",
       "type": 3,
-      "api": "./py/1234_yingshi.py",
+      "api": "./py/1234_yingshi_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -1183,7 +1183,7 @@
       "key": "yiqishua",
       "name": "一起刷",
       "type": 3,
-      "api": "./py/yiqishua.py",
+      "api": "./py/yiqishua_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -1291,7 +1291,7 @@
       "key": "duoduoyingshi",
       "name": "多多影视",
       "type": 3,
-      "api": "./py/duoduoyingshi.py",
+      "api": "./py/duoduoyingshi_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -1426,7 +1426,7 @@
       "key": "kanju_ai19",
       "name": "看剧AI19",
       "type": 3,
-      "api": "./py/kanju_ai19.py",
+      "api": "./py/kanju_ai19_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -1516,7 +1516,7 @@
       "key": "qingniuyingyuan",
       "name": "青牛影院",
       "type": 3,
-      "api": "./py/qingniuyingyuan.py",
+      "api": "./py/qingniuyingyuan_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -1552,7 +1552,7 @@
       "key": "fandaziyingshi",
       "name": "饭搭子影视",
       "type": 3,
-      "api": "./py/fandaziyingshi.py",
+      "api": "./py/fandaziyingshi_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -1588,7 +1588,7 @@
       "key": "qilinyingshi",
       "name": "麒麟影视",
       "type": 3,
-      "api": "./py/qilinyingshi.py",
+      "api": "./py/qilinyingshi_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -1597,7 +1597,7 @@
       "key": "maitianyingyuan",
       "name": "麦田影院",
       "type": 3,
-      "api": "./py/maitianyingyuan.py",
+      "api": "./py/maitianyingyuan_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -1831,7 +1831,7 @@
       "key": "eporner",
       "name": "EPORNER",
       "type": 3,
-      "api": "./py/eporner.py",
+      "api": "./py/eporner_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -2236,7 +2236,7 @@
       "key": "youliaoshipin",
       "name": "有料视频",
       "type": 3,
-      "api": "./py/youliaoshipin.py",
+      "api": "./py/youliaoshipin_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -2407,7 +2407,7 @@
       "key": "jingxiange",
       "name": "精仙阁",
       "type": 3,
-      "api": "./py/jingxiange.py",
+      "api": "./py/jingxiange_v2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
