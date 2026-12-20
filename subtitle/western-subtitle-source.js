@@ -1,4 +1,4 @@
-// Yingxia 字幕源 v4（欧美成人片专用）：AVSubtitles + 迅雷字幕库 + SubtitleCat，只留中英、中文优先、带时长
+// Yingxia 字幕源 v5（欧美成人片专用）：AVSubtitles + 迅雷字幕库 + SubtitleCat，只留中英 srt、中文优先、条目名 [平台] 语言 大小 [时长]
 // 安装：Yingxia 设置 › 字幕来源 › 添加来源，填托管此文件的 URL（需 https 直链）。
 // 播放欧美片（如 Marc Dorcel 的 Luxure: Uninhibited Wives）时在字幕菜单选「在线搜索」，
 // 脚本按完整英文片名四源并发查，中文优先、英文兜底。番号片请用另一个番号字幕源。
@@ -45,14 +45,19 @@ return hit / total;
 // 且候选名不能带片名里没有的数字（续集/卷号/集号，如 Thr3e 11 对 Thr3e 12 直接丢；
 // 年份和分辨率数字除外）。同系列其他部、别名、词形相近全部滤掉。
 function numbersOf(s) {
-return new Set((String(s || '').match(/\d+/g) || []).filter(n => !/^(19|20)\d{2}$/.test(n) && !/^(480|720|1080|2160)$/.test(n)));
+// 只认独立数字（Thr3e 里的 3 不算，THR3E 3 的 3 算续集号）
+const found = [...String(s || '').matchAll(/(?:^|[^a-zA-Z0-9])(\d+)(?![a-zA-Z0-9])/g)].map(m => m[1]);
+return new Set(found.filter(n => !/^(19|20)\d{2}$/.test(n) && !/^(480|720|1080|2160)$/.test(n)));
 }
 function isExact(info, candName, title) {
 if (!info.words.length) return false;
 const cand = new Set(wordsOf(candName));
 if (!info.words.every(word => cand.has(word))) return false;
 const titleNums = numbersOf(title);
-for (const n of numbersOf(candName)) if (!titleNums.has(n)) return false;
+const candNums = numbersOf(candName);
+// 数字集合必须完全相等：搜 Thr3e 不出 THR3E 3，搜 Thr3e 2 不出第一部
+if (candNums.size !== titleNums.size) return false;
+for (const n of candNums) if (!titleNums.has(n)) return false;
 return true;
 }
 function langRank(lang) {
@@ -63,7 +68,7 @@ function zhBoost(language) {
 return language === 'zh-Hans'? 100000: language === 'zh-Hant'? 10000: undefined;
 }
 
-// ---- v4: 只留中英 + 精确匹配 + 时长 + 缓存 ----
+// ---- v5: 只留中英 srt + 精确匹配 + 大小/时长 + 缓存 ----
 const searchCache = new Map();
 const durCache = new Map();
 function cacheGet(k) { const v = searchCache.get(k); return v && Date.now() - v.at < 600000 ? JSON.parse(JSON.stringify(v.res)) : null; }
@@ -84,23 +89,73 @@ function fmtDur(sec) {
 }
 function metaDurMs(ms) { const s = Math.round((+ms || 0) / 1000); return s >= 5 && s <= 43200 ? s : 0; }
 function anomaly(c) { return c.durSec && (c.durSec < 900 || c.durSec > 21600) ? 1 : 0; }
-async function durFromUrl(url, headers) {
-    if (!url) return 0;
-    if (durCache.has(url)) return durCache.get(url);
-    let sec = 0;
-    try {
-        const r = await $http.get(url, { headers: { 'User-Agent': UA, ...(headers || {}) }, encoding: 'iso-8859-1', timeout: 2500 });
-        if (r.ok) sec = parseDurSec(decodeSubText(latin1Bytes(r.text)));
-    } catch {}
-    durCache.set(url, sec);
-    return sec;
+// v5: 只留 srt。下载内容验格式：必须有 --> 时间轴，且不是 ASS([Events])/VTT(WEBVTT)
+function isSrtText(text) {
+    const t = String(text || '');
+    return t.includes('-->') && !t.includes('[Events]') && !/^\uFEFF?WEBVTT/.test(t);
 }
-// 时长获取限时限量：只给排序靠前 8 条取，3 并发，整体 3 秒封顶，拿不到不显示、不拖整表
-async function enrichDurations(cands, fetchOne) {
-    const todo = cands.filter(c => !c.durSec).slice(0, 8);
+function fmtSize(bytes) {
+    if (!bytes) return '';
+    return bytes < 1024 ? bytes + 'B' : Math.round(bytes / 1024) + 'KB';
+}
+// 条目名极简：[平台] 语言 大小 [时长]，机翻只加二字，不堆标记
+function entryTitle(c) {
+    const lang = c.language === 'zh-Hans' ? '简体' : c.language === 'zh-Hant' ? '繁體' : 'English';
+    const parts = [`[${c.srcLabel || '字幕'}]`, lang];
+    if (c.mt) parts.push('机翻');
+    if (c.sizeBytes) parts.push(fmtSize(c.sizeBytes));
+    if (c.durSec) parts.push(`[${fmtDur(c.durSec)}]`);
+    return parts.join(' ');
+}
+// 下载字幕取大小+时长+验 srt：latin1 文本长度即字节数。失败返回 null（不误杀，保留候选）
+async function metaFromUrl(url, headers) {
+    if (!url) return null;
+    if (durCache.has(url)) return durCache.get(url);
+    let meta = null;
+    try {
+        const r = await $http.get(url, { headers: { 'User-Agent': UA, ...(headers || {}) }, encoding: 'iso-8859-1', timeout: 3000 });
+        if (r.ok) {
+            const text = decodeSubText(latin1Bytes(r.text));
+            meta = { sizeBytes: r.text.length, durSec: parseDurSec(text), isSrt: isSrtText(text) };
+        }
+    } catch {}
+    durCache.set(url, meta);
+    return meta;
+}
+// 大小/时长补全：最终候选全取，4 并发，整体 4 秒封顶；验出非 srt 的标记待滤
+async function enrichMeta(cands, fetchOne) {
+    const todo = cands.filter(c => !c.sizeBytes || !c.durSec);
     let i = 0;
-    const worker = async () => { while (i < todo.length) { const c = todo[i++]; try { c.durSec = await fetchOne(c) || 0; } catch { c.durSec = 0; } } };
-    await Promise.race([Promise.all([worker(), worker(), worker()]), new Promise(d => setTimeout(d, 3000))]);
+    const worker = async () => {
+        while (i < todo.length) {
+            const c = todo[i++];
+            try {
+                const meta = await fetchOne(c);
+                if (meta) {
+                    if (meta.sizeBytes) c.sizeBytes = meta.sizeBytes;
+                    if (meta.durSec) c.durSec = meta.durSec;
+                    if (meta.isSrt === false) c.notSrt = 1;
+                }
+            } catch {}
+        }
+    };
+    await Promise.race([Promise.all([worker(), worker(), worker(), worker()]), new Promise(d => setTimeout(d, 4000))]);
+}
+// 同语言+同时长+同大小视为同一字幕重复，只留排序靠前的一条
+// 时长共识：同片字幕时长应接近中位数，偏离大的多半是续集/错配，排序降权
+function durDeviation(cands) {
+    const ds = cands.filter(c => c.durSec >= 900 && c.durSec <= 21600).map(c => c.durSec).sort((a, b) => a - b);
+    if (ds.length < 3) return () => 0;
+    const med = ds[Math.floor(ds.length / 2)];
+    return c => c.durSec ? Math.abs(c.durSec - med) : 99999;
+}
+function dedupeCands(cands) {
+    const seen = new Set();
+    return cands.filter(c => {
+        if (!c.durSec || !c.sizeBytes) return true;
+        const k = c.language + '|' + c.durSec + '|' + Math.round(c.sizeBytes / 1024);
+        return !seen.has(k) && seen.add(k);
+    });
 }
 async function mapLimit(items, limit, fn) {
     const out = new Array(items.length); let i = 0;
@@ -108,10 +163,7 @@ async function mapLimit(items, limit, fn) {
     await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
     return out;
 }
-function durTitle(c) {
-    if (!c.durSec) return c.title;
-    return c.title + ` · 时长 ${fmtDur(c.durSec)}` + (c.durSec < 900 ? ' ⚠疑似预告' : c.durSec > 21600 ? ' ⚠疑似合集' : '');
-}
+
 // 语言判定：只认简/繁/英，其余（含判不出）一律不要
 function langFromLangs(langs, name) {
     const s = String(langs || '');
@@ -140,12 +192,17 @@ const zip = await $http.get(`https://www.avsubtitles.com/download_sub.php?subid=
 if (!zip.ok) throw SubtitleError.from(zip, 'AVSubtitles');
 return unzipSubtitle(latin1Bytes(zip.text));
 }
-async function fetchDurWest(c) {
+async function fetchMetaWest(c) {
 const t = JSON.parse(c.token || '{}');
-if (t.src === 'xunlei') return durFromUrl(t.url);
-if (t.src === 'subcat' && t.links && t.links[0]) return durFromUrl(encodeURI(absSubcat(t.links[0])));
-if (t.src === 'avsub') return parseDurSec((await fetchAvsubText(t.path)).text);
-return 0;
+if (t.src === 'xunlei') return metaFromUrl(t.url);
+if (t.src === 'subcat' && t.links && t.links[0]) return metaFromUrl(encodeURI(absSubcat(t.links[0])));
+if (t.src === 'avsub') {
+try {
+const sub = await fetchAvsubText(t.path);
+return { sizeBytes: sub.size || 0, durSec: parseDurSec(sub.text), isSrt: isSrtText(sub.text) };
+} catch { return { isSrt: false }; }
+}
+return null;
 }
 function unescapeHtml(s) {
 return String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
@@ -188,7 +245,7 @@ perLang[language] = (perLang[language] || 0) + 1;
 if (perLang[language] > 1) continue; // 每片每语言只留 1 条，免得同片重复刷屏
 out.push({
 id: 'avsub:' + mm[3], rel: movie.rel, exact: movie.exact,
-title: `[AVSubtitles] ${movie.name} ${mm[2] === 'zh'? '中文': 'English'}`,
+srcLabel: 'AVSubtitles',
 language, format: 'srt', downloads: zhBoost(language),
 token: JSON.stringify({ src: 'avsub', path: mm[1]}),
 });
@@ -200,12 +257,12 @@ return out;
 // 迅雷字幕库：按英文片名查，文件名相关性过滤（它模糊匹配会返回同系列其他部，标题里带真实文件名）
 async function searchXunlei(title, info) {
 const r = await $http.get('https://api-shoulei-ssl.xunlei.com/oracle/subtitle',
-{ query: { name: title}, headers: { 'User-Agent': UA}, timeout: 4000});
+{ query: { name: title}, headers: { 'User-Agent': UA}, timeout: 6000});
 if (!r.ok) return [];
 const data = r.json()?.data || [];
 const seen = new Set();
 return data
-.filter(x => x.url && isExact(info, x.name, title))
+.filter(x => x.url && String(x.ext || '').toLowerCase() === 'srt' && isExact(info, x.name, title))
 .map(x => ({ x, language: langFromLangs((x.languages || []).join('/'), x.name), durSec: metaDurMs(x.duration)}))
 .filter(o => o.language)
 .filter(o => { const k = (o.x.name || '').toLowerCase() + '|' + o.language + '|' + o.durSec; return !seen.has(k) && seen.add(k);})
@@ -213,8 +270,8 @@ return data
 .slice(0, 4)
 .map(o => ({
 id: 'xunlei:' + (o.x.gcid || o.x.url), rel: relevance(info, o.x.name), exact: true,
-title: `[迅雷] ${o.x.name || title} ${(o.x.languages || []).join('/')}`,
-language: o.language, format: (o.x.ext || 'srt').toLowerCase(), downloads: zhBoost(o.language), durSec: o.durSec,
+srcLabel: '迅雷',
+language: o.language, format: 'srt', downloads: zhBoost(o.language), durSec: o.durSec,
 token: JSON.stringify({ src: 'xunlei', url: o.x.url, name: o.x.name || 'subtitle.srt'}),
 }));
 }
@@ -255,21 +312,20 @@ if (!page.ok) return null;
 const links = subcatLinks(page.text);
 if (!links.length) return null;
 // 链接在但文件可能已 404，逐个验到真能下的为止，死条目不进候选
-let best = '', durSec = 0;
+let best = '', durSec = 0, sizeBytes = 0;
 for (const u of links.slice(0, 3)) {
 try {
 const abs = u.startsWith('http')? u: 'https://www.subtitlecat.com' + (u.startsWith('/')? u: '/' + u);
 const dl = await $http.get(encodeURI(abs), { headers: { 'User-Agent': UA}, encoding: 'iso-8859-1'});
-if (dl.ok && dl.text.includes('-->')) { best = u; durSec = parseDurSec(decodeSubText(latin1Bytes(dl.text))); break;}
+if (dl.ok && isSrtText(decodeSubText(latin1Bytes(dl.text)))) { best = u; sizeBytes = dl.text.length; durSec = parseDurSec(decodeSubText(latin1Bytes(dl.text))); break;}
 } catch {}
 }
 if (!best) return null;
 const orderedLinks = [best,...links.filter(u => u !== best)];
 const language = /-zh-CN\.srt$/i.test(best)? 'zh-Hans': /-zh-TW\.srt$/i.test(best)? 'zh-Hant'
 : /-en\.srt$/i.test(best)? 'en': '';
-const label = language === 'zh-Hans'? ' 中文': language === 'zh-Hant'? ' 繁體': language === 'en'? ' English': '';
 return {
-id: 'subcat:' + e.path, rel: e.rel, exact: e.exact, durSec, title: `[SubtitleCat] ${e.name}${label}`, language, format: 'srt',
+id: 'subcat:' + e.path, rel: e.rel, exact: e.exact, durSec, sizeBytes, srcLabel: 'SubtitleCat', language, format: 'srt',
 downloads: zhBoost(language),
 token: JSON.stringify({ src: 'subcat', path: e.path, links: orderedLinks}),
 };
@@ -314,7 +370,7 @@ const local = u32(p + 42);
 const nameBytes = bytes.subarray(p + 46, p + 46 + nameLen);
 let name = new TextDecoder('utf-8').decode(nameBytes);
 if (name.includes('\uFFFD')) name = new TextDecoder('gb18030').decode(nameBytes);
-if (/\.(srt|ass|ssa|vtt)$/i.test(name) &&!name.startsWith('__MACOSX/')) {
+if (/\.srt$/i.test(name) &&!name.startsWith('__MACOSX/')) {
 if (!best || size > best.size) best = { name, method, size, local};
 }
 p += 46 + nameLen + extraLen + commentLen;
@@ -329,13 +385,13 @@ let data;
 if (best.method === 0) data = comp;
 else if (best.method === 8) data = globalThis.pako.inflateRaw(comp);
 else throw new SubtitleError('downloadFailed', 'zip 压缩方式不支持');
-return { name: best.name.split('/').pop(), text: decodeSubText(data)};
+return { name: best.name.split('/').pop(), text: decodeSubText(data), size: data.length};
 }
 
 const subtitleSource = {
 manifest: {
 schema: 1, id: 'western-subs', name: '欧美字幕',
-version: '4', minimumHost: 1,
+version: '5', minimumHost: 1,
 domains: ['avsubtitles.com', 'api-shoulei-ssl.xunlei.com', 'geilijiasu.com', 'subtitlecat.com',
 ],
 languages: ['zh-Hans', 'zh-Hant', 'en'],
@@ -350,23 +406,26 @@ if (cached) return cached;
 const info = titleInfo(title);
 // 单源封顶：慢源放弃不拖整表；总预算明显低于 15 秒
 const [av, xl, sc] = await Promise.all([
-within(safe(() => searchAvsub(title, info)), 7000),
-within(safe(() => searchXunlei(title, info)), 5000),
-within(safe(() => searchSubcat(title, info)), 8000),
+within(safe(() => searchAvsub(title, info)), 9000),
+within(safe(() => searchXunlei(title, info)), 8000),
+within(safe(() => searchSubcat(title, info)), 9000),
 ]);
-const srcRank = t => t.startsWith('[AVSubtitles]')? 0: t.startsWith('[迅雷]')? 1: t.startsWith('[SubtitleCat]')? 2: 3;
-let cands = [...av,...xl,...sc].filter(c => c.exact && langRank(c.language) <= 2);
-cands.sort((a, b) => langRank(a.language) - langRank(b.language) || srcRank(a.title) - srcRank(b.title));
-cands = cands.slice(0, 12);
-await enrichDurations(cands, fetchDurWest);
+const srcRank = c => c.srcLabel === 'AVSubtitles'? 0: c.srcLabel === '迅雷'? 1: 2;
+let cands = [...av,...xl,...sc].filter(c => c.exact && langRank(c.language) <= 2 && c.format === 'srt');
+cands.sort((a, b) => langRank(a.language) - langRank(b.language) || srcRank(a) - srcRank(b));
+cands = cands.slice(0, 10);
+await enrichMeta(cands, fetchMetaWest);
+cands = cands.filter(c => !c.notSrt);
 const normal = cands.some(c => c.durSec >= 900 && c.durSec <= 21600);
-if (normal) cands = cands.filter(c => !(c.durSec > 0 && c.durSec < 600));
+if (normal) cands = cands.filter(c => !(c.durSec > 0 && (c.durSec < 600 || c.durSec > 21600)));
+const dev = durDeviation(cands);
 cands.sort((a, b) => langRank(a.language) - langRank(b.language) || anomaly(a) - anomaly(b)
-|| (b.rel || 0) - (a.rel || 0) || srcRank(a.title) - srcRank(b.title));
-const out = cands.slice(0, 20).map(c => {
-const { rel, exact: isEx, durSec, mt, ...rest } = c;
+|| dev(a) - dev(b) || (b.rel || 0) - (a.rel || 0) || srcRank(a) - srcRank(b));
+cands = dedupeCands(cands);
+const out = cands.map(c => {
+const { rel, exact: isEx, durSec, sizeBytes, mt, notSrt, srcLabel, ...rest } = c;
 return {
-...rest, title: durTitle(c), fileMatch: true,
+...rest, title: entryTitle(c), fileMatch: true,
 downloads: anomaly(c)? (c.language === 'zh-Hans'? 1000: c.language === 'zh-Hant'? 100: undefined)
 : langRank(c.language) <= 1? 100000: 1000,
 };
@@ -396,7 +455,7 @@ try {
 const dl = await $http.get(encodeURI(url), { headers: { 'User-Agent': UA}, encoding: 'iso-8859-1'});
 if (!dl.ok) continue;
 const text = decodeSubText(latin1Bytes(dl.text));
-if (!text.includes('-->')) continue;
+if (!isSrtText(text)) continue;
 let name = url.split('/').pop(); try { name = decodeURIComponent(name);} catch {}
 return { text, name, format: 'srt'};
 } catch {}
@@ -405,10 +464,8 @@ throw new SubtitleError('downloadFailed', 'SubtitleCat 字幕文件已失效');
 }
 if (t.src === 'avsub') {
 const sub = await fetchAvsubText(t.path);
-if (!sub.text.includes('-->') &&!sub.text.includes('[Events]')) {
-throw new SubtitleError('downloadFailed', 'AVSubtitles 字幕内容异常');
-}
-return { text: sub.text, name: sub.name, format: sub.name.split('.').pop().toLowerCase()};
+if (!isSrtText(sub.text)) throw new SubtitleError('downloadFailed', 'AVSubtitles 不是 srt 字幕');
+return { text: sub.text, name: sub.name, format: 'srt'};
 }
 throw new SubtitleError('failed' , '未知字幕来源');
 },
