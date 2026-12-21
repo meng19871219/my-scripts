@@ -19,10 +19,10 @@
       "name": "@js:'对照测试'",
       "author": "@js:'测试'",
       "intro": "@js:'两章对照'",
-      "tocUrl": "@js:'https://asmrmoon.com/'"
+      "tocUrl": "@js:'https://raw.githubusercontent.com/meng19871219/my-scripts/main/booksource/asmr-toc.json'"
     },
     "ruleToc": {
-      "chapterList": "@js:\nJSON.stringify([{name:'1 MoonCDN固定直链',url:'https://asmrmoon.com/?__legado=moon#moon'},{name:'2 有声骚麦固定直链',url:'https://asmrmoon.com/?__legado=yssm#yssm'}])",
+      "chapterList": "$.chapters",
       "chapterName": "$.name",
       "chapterUrl": "$.url"
     },
