@@ -8,7 +8,7 @@
     "enabled": true,
     "enabledExplore": true,
     "exploreUrl": "<js>\nJSON.stringify([{\"title\":\"中文音声\",\"url\":\"https://asmrmoon.com/api/fs/list,{\\\"method\\\":\\\"POST\\\",\\\"body\\\":\\\"{\\\\\\\"path\\\\\\\":\\\\\\\"/中文音声\\\\\\\",\\\\\\\"password\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"page\\\\\\\":{{page}},\\\\\\\"per_page\\\\\\\":100}\\\"}\",\"style\":{\"layout_flexGrow\":1,\"layout_flexBasisPercent\":0.3}}]);\n</js>",
-    "searchUrl": "https://asmrmoon.com/api/fs/search,{\"method\":\"POST\",\"body\":\"{\\\"parent\\\":\\\"/中文音声\\\",\\\"keywords\\\":\\\"{{key}}\\\",\\\"scope\\\":1,\\\"page\\\":{{page}},\\\"per_page\\\":50}\"}",
+    "searchUrl": "https://asmrmoon.com/api/fs/search,{\"method\":\"POST\",\"body\":\"{\\\"parent\\\":\\\"/中文音声\\\",\\\"keywords\\\":\\\"{{key}}\\\",\\\"scope\\\":0,\\\"page\\\":{{page}},\\\"per_page\\\":50}\"}",
     "header": "{\"User-Agent\":\"Mozilla/5.0\",\"Content-Type\":\"application/json\"}",
     "ruleExplore": {
       "bookList": "$.data.content",
@@ -17,10 +17,10 @@
       "bookUrl": "@js:'/中文音声/'+result.name"
     },
     "ruleSearch": {
-      "bookList": "$.data.content",
+      "bookList": "@js:\nvar data=(typeof result=='string')?JSON.parse(result):result;var c=(data.data||{}).content||[];var out=[];var seen={};for(var i=0;i<c.length;i++){var it=c[i];var isFile=/\\.(mp3|m4a|wav|flac|ogg)$/i.test(it.name);var bookUrl=isFile?it.parent:(it.parent+'/'+it.name);if(seen[bookUrl+it.name])continue;seen[bookUrl+it.name]=1;out.push({name:it.name.replace(/\\.[^.]+$/,''),author:isFile?it.parent.split('/').pop():it.name,bookUrl:bookUrl})}JSON.stringify(out);",
       "name": "$.name",
-      "author": "$.name",
-      "bookUrl": "@js:result.parent+'/'+result.name"
+      "author": "$.author",
+      "bookUrl": "$.bookUrl"
     },
     "ruleBookInfo": {
       "name": "@js:decodeURIComponent(baseUrl.split('/').pop())",
