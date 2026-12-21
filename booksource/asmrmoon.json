@@ -8,7 +8,7 @@
     "enabled": true,
     "enabledExplore": true,
     "exploreUrl": "<js>\nJSON.stringify([{\"title\":\"中文音声\",\"url\":\"https://asmrmoon.com/api/fs/list,{\\\"method\\\":\\\"POST\\\",\\\"body\\\":\\\"{\\\\\\\"path\\\\\\\":\\\\\\\"/中文音声\\\\\\\",\\\\\\\"password\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"page\\\\\\\":{{page}},\\\\\\\"per_page\\\\\\\":100}\\\"}\",\"style\":{\"layout_flexGrow\":1,\"layout_flexBasisPercent\":0.3}}]);\n</js>",
-    "searchUrl": "https://asmrmoon.com/api/fs/search,{\"method\":\"POST\",\"body\":\"{\\\"parent\\\":\\\"/\\\",\\\"keywords\\\":\\\"{{key}}\\\",\\\"scope\\\":1,\\\"page\\\":{{page}},\\\"per_page\\\":50}\"}",
+    "searchUrl": "https://asmrmoon.com/api/fs/search,{\"method\":\"POST\",\"body\":\"{\\\"parent\\\":\\\"/中文音声\\\",\\\"keywords\\\":\\\"{{key}}\\\",\\\"scope\\\":1,\\\"page\\\":{{page}},\\\"per_page\\\":50}\"}",
     "header": "{\"User-Agent\":\"Mozilla/5.0\",\"Content-Type\":\"application/json\"}",
     "ruleExplore": {
       "bookList": "$.data.content",
