@@ -1,0 +1,89 @@
+[
+  {
+    "bookSourceGroup": "成人书源",
+    "bookSourceName": "🔊ASMR MOON",
+    "bookSourceType": 1,
+    "bookSourceUrl": "https://asmrmoon.com",
+    "customOrder": 0,
+    "enabled": true,
+    "enabledExplore": true,
+    "exploreUrl": "<js>\nJSON.stringify([{\"title\": \"中文音声\", \"url\": \"https://asmrmoon.com/api/fs/list,{\\\"method\\\": \\\"POST\\\", \\\"body\\\": \\\"{\\\\\\\"path\\\\\\\":\\\\\\\"/中文音声\\\\\\\",\\\\\\\"password\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"page\\\\\\\":{{page}},\\\\\\\"per_page\\\\\\\":100}\\\"}\", \"style\": {\"layout_flexGrow\": 1, \"layout_flexBasisPercent\": 0.3}}]);\n</js>",
+    "searchUrl": "https://asmrmoon.com/api/fs/search,{\"method\":\"POST\",\"body\":\"{\\\"parent\\\":\\\"/\\\",\\\"keywords\\\":\\\"{{key}}\\\",\\\"scope\\\":1,\\\"page\\\":{{page}},\\\"per_page\\\":50}\"}",
+    "header": "{\"User-Agent\":\"Mozilla/5.0\"}",
+    "ruleExplore": {
+      "bookList": "$.data.content",
+      "name": "$.name",
+      "author": "$.name",
+      "bookUrl": "@js:'/中文音声/'+result.name"
+    },
+    "ruleSearch": {
+      "bookList": "$.data.content",
+      "name": "$.name",
+      "author": "$.name",
+      "bookUrl": "@js:result.parent+'/'+result.name"
+    },
+    "ruleBookInfo": {
+      "name": "@js:decodeURIComponent(baseUrl.split('/').pop())",
+      "author": "@js:decodeURIComponent(baseUrl.split('/').pop())",
+      "intro": "@js:'ASMR MOON 音声'",
+      "tocUrl": "@js:\nvar p=decodeURIComponent(baseUrl).replace('https://asmrmoon.com','');if(p.charAt(0)!='/')p='/中文音声/'+p;\n'https://asmrmoon.com/api/fs/list,'+JSON.stringify({method:'POST',body:JSON.stringify({path:p,password:'',page:1,per_page:0})});"
+    },
+    "ruleToc": {
+      "chapterList": "$.data.content",
+      "chapterName": "@js:result.name.replace(/\\.[^.]+$/,'')",
+      "chapterUrl": "@js:\nvar m=baseUrl.match(/\"path\":\"([^\"]+)\"/);var parent=m?m[1]:'';var fp=parent+'/'+result.name;\n'https://asmrmoon.com/api/fs/get,'+JSON.stringify({method:'POST',body:JSON.stringify({path:fp,password:''})});"
+    },
+    "ruleContent": {
+      "content": "$.data.raw_url"
+    },
+    "bookSourceComment": "2026-12-21 制作：AList接口，中文/日韩/English三类，书=作者，集=音频含子文件夹一层，搜索搜作者"
+  },
+  {
+    "bookSourceComment": "2026-12-21 精简版：只要有声连载；国内直连超时需开代理",
+    "bookSourceGroup": "成人书源",
+    "bookSourceName": "🔊🔞有声骚麦·连载",
+    "bookSourceType": 1,
+    "bookSourceUrl": "https://www.yssm9.xyz",
+    "customButton": false,
+    "customOrder": 9,
+    "enabled": true,
+    "enabledCookieJar": true,
+    "enabledExplore": true,
+    "eventListener": false,
+    "exploreUrl": "<js>\nJSON.stringify([{title:'有声连载',url:'/category.php?slug=c1796985329&page={{page}}',style:{layout_flexGrow:1,layout_flexBasisPercent:0.3}}]);\n</js>",
+    "header": "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "lastUpdateTime": 1797234405616,
+    "respondTime": 0,
+    "ruleBookInfo": {
+      "author": ".au-read-author a@text",
+      "intro": ".au-intro@text",
+      "kind": ".au-read-kicker span@text||.au-tags a@text",
+      "lastChapter": ".au-read-kicker span.1@text",
+      "name": "h1.au-read-title@text"
+    },
+    "ruleContent": {
+      "content": "#chapterAudio@src"
+    },
+    "ruleExplore": {
+      "author": ".au-book-author@text",
+      "bookList": "a.au-book",
+      "bookUrl": "@href",
+      "lastChapter": ".au-book-ep@text",
+      "name": ".au-book-title@text"
+    },
+    "ruleSearch": {
+      "author": ".au-book-author@text",
+      "bookList": "a.au-book",
+      "bookUrl": "@href",
+      "lastChapter": ".au-book-ep@text",
+      "name": ".au-book-title@text"
+    },
+    "ruleToc": {
+      "chapterList": "a.au-ep",
+      "chapterName": ".au-ep-no@text||.au-ep-name@text",
+      "chapterUrl": "@href"
+    },
+    "searchUrl": "https://www.yssm9.xyz/search.php?q={{key}}&page={{page}}",
+    "weight": 0
+  }
+]
