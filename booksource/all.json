@@ -34,7 +34,7 @@
       "chapterUrl": "$.url"
     },
     "ruleContent": {
-      "content": "@js:baseUrl"
+      "content": "@js:'<audio src=\"'+baseUrl+'\"></audio>'"
     },
     "bookSourceComment": "2026-12-21 制作：AList接口，中文/日韩/English三类，书=作者，集=音频含子文件夹一层，搜索搜作者"
   },
