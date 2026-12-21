@@ -29,9 +29,9 @@
       "tocUrl": "@js:\nvar p=decodeURIComponent(baseUrl).replace('https://asmrmoon.com','');if(p.charAt(0)!='/')p='/中文音声/'+p;\n'https://asmrmoon.com/api/fs/list,'+JSON.stringify({method:'POST',body:JSON.stringify({path:p,password:'',page:1,per_page:0})});"
     },
     "ruleToc": {
-      "chapterList": "$.data.content",
-      "chapterName": "@js:result.name.replace(/\\.[^.]+$/,'')",
-      "chapterUrl": "@js:\nvar m=baseUrl.match(/\"path\":\"([^\"]+)\"/);var parent=m?m[1]:'';\n'https://mooncdn.asmrmoon.com'+encodeURI(parent+'/'+result.name);"
+      "chapterList": "@js:\nvar m=baseUrl.match(/\"path\":\"([^\"]+)\"/);var parent=m?m[1]:'/中文音声';var data=(typeof result=='string')?JSON.parse(result):result;var c=(data.data||{}).content||[];var out=[];for(var i=0;i<c.length;i++){if(!c[i].is_dir&&/\\.(mp3|m4a|wav|flac|ogg)$/i.test(c[i].name))out.push({name:c[i].name.replace(/\\.[^.]+$/,''),url:'https://mooncdn.asmrmoon.com'+encodeURI(parent+'/'+c[i].name)})}JSON.stringify(out);",
+      "chapterName": "$.name",
+      "chapterUrl": "$.url"
     },
     "ruleContent": {
       "content": "@js:baseUrl"
