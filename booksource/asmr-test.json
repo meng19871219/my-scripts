@@ -1,0 +1,34 @@
+[
+  {
+    "bookSourceGroup": "成人书源",
+    "bookSourceName": "🔊ASMR对照测试",
+    "bookSourceType": 1,
+    "bookSourceUrl": "https://asmrmoon.com",
+    "customOrder": 0,
+    "enabled": true,
+    "enabledExplore": true,
+    "exploreUrl": "<js>\nJSON.stringify([{title:'对照测试',url:'https://asmrmoon.com/',style:{layout_flexGrow:1,layout_flexBasisPercent:0.3}}]);\n</js>",
+    "header": "{\"User-Agent\":\"Mozilla/5.0\"}",
+    "ruleExplore": {
+      "bookList": "@js:JSON.stringify([{name:'对照测试',author:'测试',bookUrl:'https://asmrmoon.com/test'}])",
+      "name": "$.name",
+      "author": "$.author",
+      "bookUrl": "$.bookUrl"
+    },
+    "ruleBookInfo": {
+      "name": "@js:'对照测试'",
+      "author": "@js:'测试'",
+      "intro": "@js:'两章对照'",
+      "tocUrl": "@js:'https://asmrmoon.com/'"
+    },
+    "ruleToc": {
+      "chapterList": "@js:\nJSON.stringify([{name:'1 MoonCDN固定直链',url:'https://asmrmoon.com/?__legado=moon#moon'},{name:'2 有声骚麦固定直链',url:'https://asmrmoon.com/?__legado=yssm#yssm'}])",
+      "chapterName": "$.name",
+      "chapterUrl": "$.url"
+    },
+    "ruleContent": {
+      "content": "@js:\nvar u=String(baseUrl||'');\nif(u.indexOf('moon')>=0){'https://mooncdn.asmrmoon.com/%E4%B8%AD%E6%96%87%E9%9F%B3%E5%A3%B0/%E5%A5%B6%E4%B8%80%E5%8F%A3%E7%94%9Cya/23min%E5%85%AC%E4%BA%A4%E8%BD%A6%E8%A2%AB%E7%97%B4%E6%B1%89%E6%91%86%E5%B8%83.mp3?sign=0vb30LWd8a5y8obu9wUD-X6zpL6AkrZMhQ_UA7v3o9c=:1797861465';}else{'https://www.yssm9.xyz/uploads/audio/3636/9756.mp3';}"
+    },
+    "bookSourceComment": "对照测试"
+  }
+]
