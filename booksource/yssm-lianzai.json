@@ -1,0 +1,50 @@
+[
+  {
+    "bookSourceComment": "2026-12-21 精简版：只要有声连载；国内直连超时需开代理",
+    "bookSourceGroup": "成人书源",
+    "bookSourceName": "🔊🔞有声骚麦·连载",
+    "bookSourceType": 1,
+    "bookSourceUrl": "https://www.yssm9.xyz",
+    "customButton": false,
+    "customOrder": 9,
+    "enabled": true,
+    "enabledCookieJar": true,
+    "enabledExplore": true,
+    "eventListener": false,
+    "exploreUrl": "<js>\nJSON.stringify([{title:'有声连载',url:'/category.php?slug=c1796985329&page={{page}}',style:{layout_flexGrow:1,layout_flexBasisPercent:0.3}}]);\n</js>",
+    "header": "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "lastUpdateTime": 1797234405616,
+    "respondTime": 0,
+    "ruleBookInfo": {
+      "author": ".au-read-author a@text",
+      "intro": ".au-intro@text",
+      "kind": ".au-read-kicker span@text||.au-tags a@text",
+      "lastChapter": ".au-read-kicker span.1@text",
+      "name": "h1.au-read-title@text"
+    },
+    "ruleContent": {
+      "content": "#chapterAudio@src"
+    },
+    "ruleExplore": {
+      "author": ".au-book-author@text",
+      "bookList": "a.au-book",
+      "bookUrl": "@href",
+      "lastChapter": ".au-book-ep@text",
+      "name": ".au-book-title@text"
+    },
+    "ruleSearch": {
+      "author": ".au-book-author@text",
+      "bookList": "a.au-book",
+      "bookUrl": "@href",
+      "lastChapter": ".au-book-ep@text",
+      "name": ".au-book-title@text"
+    },
+    "ruleToc": {
+      "chapterList": "a.au-ep",
+      "chapterName": ".au-ep-no@text||.au-ep-name@text",
+      "chapterUrl": "@href"
+    },
+    "searchUrl": "https://www.yssm9.xyz/search.php?q={{key}}&page={{page}}",
+    "weight": 0
+  }
+]
