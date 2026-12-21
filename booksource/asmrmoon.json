@@ -31,10 +31,10 @@
     "ruleToc": {
       "chapterList": "$.data.content",
       "chapterName": "@js:result.name.replace(/\\.[^.]+$/,'')",
-      "chapterUrl": "@js:\nvar m=baseUrl.match(/\"path\":\"([^\"]+)\"/);var parent=m?m[1]:'';var fp=parent+'/'+result.name;\n'https://asmrmoon.com/api/fs/get,'+JSON.stringify({method:'POST',body:JSON.stringify({path:fp,password:''})});"
+      "chapterUrl": "@js:\nvar m=baseUrl.match(/\"path\":\"([^\"]+)\"/);var parent=m?m[1]:'';\n'https://mooncdn.asmrmoon.com'+encodeURI(parent+'/'+result.name);"
     },
     "ruleContent": {
-      "content": "$.data.raw_url"
+      "content": "@js:baseUrl"
     },
     "bookSourceComment": "2026-12-21 制作：AList接口，中文/日韩/English三类，书=作者，集=音频含子文件夹一层，搜索搜作者"
   }
