@@ -9,7 +9,7 @@
     "enabledExplore": true,
     "exploreUrl": "<js>\nJSON.stringify([{\"title\": \"中文音声\", \"url\": \"https://asmrmoon.com/api/fs/list,{\\\"method\\\": \\\"POST\\\", \\\"body\\\": \\\"{\\\\\\\"path\\\\\\\":\\\\\\\"/中文音声\\\\\\\",\\\\\\\"password\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"page\\\\\\\":{{page}},\\\\\\\"per_page\\\\\\\":100}\\\"}\", \"style\": {\"layout_flexGrow\": 1, \"layout_flexBasisPercent\": 0.3}}]);\n</js>",
     "searchUrl": "https://asmrmoon.com/api/fs/search,{\"method\":\"POST\",\"body\":\"{\\\"parent\\\":\\\"/\\\",\\\"keywords\\\":\\\"{{key}}\\\",\\\"scope\\\":1,\\\"page\\\":{{page}},\\\"per_page\\\":50}\"}",
-    "header": "{\"User-Agent\":\"Mozilla/5.0\"}",
+    "header": "{\"User-Agent\":\"Mozilla/5.0\",\"Content-Type\":\"application/json\"}",
     "ruleExplore": {
       "bookList": "$.data.content",
       "name": "$.name",
@@ -29,12 +29,12 @@
       "tocUrl": "@js:\nvar p=decodeURIComponent(baseUrl).replace('https://asmrmoon.com','');if(p.charAt(0)!='/')p='/中文音声/'+p;\n'https://asmrmoon.com/api/fs/list,'+JSON.stringify({method:'POST',body:JSON.stringify({path:p,password:'',page:1,per_page:0})});"
     },
     "ruleToc": {
-      "chapterList": "@js:\nvar m=baseUrl.match(/\"path\":\"([^\"]+)\"/);var parent=m?m[1]:'/中文音声';var data=(typeof result=='string')?JSON.parse(result):result;var c=(data.data||{}).content||[];var out=[];for(var i=0;i<c.length;i++){if(!c[i].is_dir&&/\\.(mp3|m4a|wav|flac|ogg)$/i.test(c[i].name))out.push({name:c[i].name.replace(/\\.[^.]+$/,''),url:'https://asmrmoon.com/d'+encodeURI(parent+'/'+c[i].name)+'?sign='+c[i].sign})}JSON.stringify(out);",
+      "chapterList": "@js:\nvar m=baseUrl.match(/\"path\":\"([^\"]+)\"/);var parent=m?m[1]:'/中文音声';var data=(typeof result=='string')?JSON.parse(result):result;var c=(data.data||{}).content||[];var out=[];for(var i=0;i<c.length;i++){if(!c[i].is_dir&&/\\.(mp3|m4a|wav|flac|ogg)$/i.test(c[i].name))out.push({name:c[i].name.replace(/\\.[^.]+$/,''),url:'https://asmrmoon.com/api/fs/get,'+JSON.stringify({method:'POST',body:JSON.stringify({path:parent+'/'+c[i].name,password:''})})})}JSON.stringify(out);",
       "chapterName": "$.name",
       "chapterUrl": "$.url"
     },
     "ruleContent": {
-      "content": "@js:baseUrl"
+      "content": "$.data.raw_url"
     },
     "bookSourceComment": "2026-12-21 制作：AList接口，中文/日韩/English三类，书=作者，集=音频含子文件夹一层，搜索搜作者"
   }
