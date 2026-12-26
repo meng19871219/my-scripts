@@ -251,6 +251,19 @@ class Spider(Spider):
         vod['vod_play_url'] = '$$$'.join(source_urls) if source_urls else ''
         return {"list": [vod]}
 
+    # ==================== 搜索 ====================
+    def searchContent(self, key, quick=False, pg=1):
+        key = str(key or "").strip()
+        if not key:
+            return {"list": []}
+        r = self._post('/search.php', data={'searchword': key})
+        if not r or '系统安全验证' in r.text:
+            return {"list": []}
+        result = self._parse_category_list(r.text, 1)
+        if not result.get('list'):
+            result = self._parse_home_list(r.text)
+        return result
+
     # ==================== 播放 ====================
     def playerContent(self, flag, id, vipFlags):
         if '/meijuplay/' in id:

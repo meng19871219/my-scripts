@@ -185,6 +185,18 @@ class Spider(Spider):
         result['total'] = len(videos)
         return result
 
+    def searchContent(self, key, quick=False, pg=1):
+        key = str(key or "").strip().lower()
+        videos = []
+        if key:
+            for cls in self.homeContent(False).get('class', []):
+                tid = cls.get('type_id')
+                for vod in self.categoryContent(tid, 1, False, None).get('list', []):
+                    if key in str(vod.get('vod_name', '')).lower():
+                        videos.append(vod)
+        return {'list': videos, 'page': 1, 'pagecount': 1,
+                'limit': len(videos), 'total': len(videos)}
+
     def detailContent(self, ids):
         result = {}
         id = ids[0]

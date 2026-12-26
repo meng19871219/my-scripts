@@ -167,8 +167,57 @@ class Spider(Spider):
         result['limit'] = 1
         return result
 
+    def searchContent(self, key, quick=False, pg=1):
+        # API 没有公开的关键词搜索参数，扫 feed 按标题/标签过滤
+        key = str(key or "").strip().lower()
+        if not key:
+            return {'list': []}
+        try:
+            pg = int(pg)
+        except Exception:
+            pg = 1
+        videos, seen = [], set()
+        start = (pg - 1) * 10 + 1
+        for page in range(start, start + 10):
+            for v in self._fetch_video_list("recommended", page, use_cache=True):
+                if key in v.get('name', '').lower() and v.get('video_id') not in seen:
+                    seen.add(v.get('video_id'))
+                    videos.append({
+                        'vod_id': "single|" + str(v.get('video_id', '')),
+                        'vod_name': v.get('name', ''),
+                        'vod_pic': v.get('pic', ''),
+                        'vod_remarks': 'Waptap',
+                    })
+        return {'list': videos, 'page': pg, 'pagecount': pg + 1,
+                'limit': len(videos), 'total': len(videos)}
+
     def detailContent(self, ids):
         vid = ids[0]
+        if vid.startswith("single|"):
+            video_id = vid.split('|', 1)[1]
+            url = self._refresh_video_url(video_id)
+            if not url:
+                return {'list': []}
+            name = "Waptap 视频 " + video_id[-6:]
+            pic = ''
+            try:
+                resp = self.session.get(
+                    f"https://api.waptap.com/v1/media/{video_id}", timeout=10)
+                if resp.status_code == 200:
+                    data = resp.json().get('data', {})
+                    name = re.sub(r'\s+', ' ', str(
+                        data.get('description') or name)).strip() or name
+                    pic = data.get('file_data', {}).get('cover_url', '') or ''
+            except Exception:
+                pass
+            play_name = name.replace('$', '￥').replace('#', '＃')[:60]
+            return {'list': [{
+                'vod_id': vid,
+                'vod_name': name,
+                'vod_pic': pic,
+                'vod_play_from': 'Waptap',
+                'vod_play_url': f"{play_name}${url}|{video_id}",
+            }]}
         if not vid.startswith("collection|"):
             return {'list': []}
         parts = vid.split('|')

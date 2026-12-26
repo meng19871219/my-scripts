@@ -123,4 +123,4 @@ class Spider(Spider):
 	}
 
 	def localProxy(self,param):
-		return [200, "video/MP2T", action, ""]
+		return [404, "text/plain", "", ""]
