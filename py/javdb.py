@@ -31,6 +31,8 @@ class Spider(Spider):
         ("monthly_hot", "本月热门", "/dm273/cn/monthly-hot"),
         ("chinese_subtitle", "中文字幕", "/dm278/cn/chinese-subtitle"),
         ("uncensored_leak", "无码流出", "/dm817/cn/uncensored-leak"),
+        # LTX 模型无码破解: MissAV 无独立 LTX 分类/搜索, uncensored-leak 版即 LTX 解码版 (详情页含 LTX 标记, 2026-12-29 实测)
+        ("ltx", "LTX无码破解", "/dm817/cn/uncensored-leak"),
         ("release", "新作上市", "/dm635/cn/release"),
         ("fc2", "FC2", "/dm597/cn/fc2"),
     ]
