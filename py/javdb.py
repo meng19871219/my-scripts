@@ -135,8 +135,8 @@ class Spider(Spider):
             "vod_id": raw,
             "vod_name": f"{code} {title}".strip(),
             "vod_pic": "",
-            "vod_play_from": "Jable解析$$$MissAV解析",
-            "vod_play_url": f"播放${code}$$$播放${code}",
+            "vod_play_from": "Jable解析$$$MissAV解析$$$Jable嗅探$$$MissAV嗅探",
+            "vod_play_url": f"播放${code}$$$播放${code}$$$播放$sniff:{self.jable}/videos/{code.lower()}/$$$播放$sniff:{self.missav}/dm247/cn/{code.lower()}",
         }
         return {"list": [vod]}
 
@@ -241,7 +241,10 @@ class Spider(Spider):
         return "", ""
 
     def playerContent(self, flag, id, vipFlags):
-        code = str(id).split("|")[-1].strip()
+        raw = str(id).strip()
+        if raw.startswith("sniff:"):
+            return {"parse": 1, "playUrl": "", "url": raw[6:], "header": {"User-Agent": self.ua}}
+        code = raw.split("|")[-1].strip()
         order = ["missav", "jable"]
         if "jable" in str(flag or "").lower():
             order = ["jable", "missav"]
@@ -257,4 +260,7 @@ class Spider(Spider):
                     return {"parse": 0, "playUrl": "", "url": url,
                             "header": {"User-Agent": self.ua, "Referer": "https://missav.ws/",
                                        "Origin": "https://missav.ws"}}
-        return {"parse": 0, "playUrl": "", "url": "", "header": {"User-Agent": self.ua}}
+        # 快速降级: 解析全失败 -> 手机 WebView 嗅探详情页 (SexEmp 写法)
+        slug = code.lower()
+        sniff = f"{self.missav}/dm247/cn/{slug}" if "missav" in str(flag or "").lower() else f"{self.jable}/videos/{slug}/"
+        return {"parse": 1, "playUrl": "", "url": sniff, "header": {"User-Agent": self.ua}}
