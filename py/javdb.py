@@ -1,17 +1,12 @@
 #!/usr/bin/python
 # coding=utf-8
 # JavDB Yingxia/TVBox py source, 2026-12-29
-# 列表/搜索: JavDB App API (apidd.spthgb.com) JD2 签名
-#   extend 填 "deviceId|secret|accessToken"（App 登录后凭据，缺则接口回 UpgradeRequired/未授权）
-# 播放: 解析线路按番号走 Jable / MissAV（写法学自 jabletv.py / missav_mianfan.py）
-#   Jable: /videos/{番号}/ 取 var hlsUrl；MissAV: /dm247/cn/{番号} 解包/Surrit 取 m3u8
+# 列表/搜索: MissAV 列表层 (missav_mianfan.py 写法; JavDB App API JD2 缺设备凭据、JavBus 超时, 故换)
+# 播放: 解析线路按番号走 Jable / MissAV (jabletv.py / missav_mianfan.py 写法)
+#   Jable: /videos/{番号}/ 取 var hlsUrl; MissAV: /dm247/cn/{番号} 解包/Surrit 取 m3u8
+#   每线后跟嗅探兜底 (SexEmp 写法), 解析全失败快速降级手机 WebView 嗅探
 import sys
 import re
-import time
-import hmac
-import hashlib
-import secrets
-import string
 from urllib.parse import quote
 
 sys.path.append('..')
@@ -28,17 +23,26 @@ except Exception:
 
 
 class Spider(Spider):
+    # MissAV 分类路由 (missav_mianfan.py 同款, dm 号任意认 slug)
+    ROUTES = [
+        ("new", "最新", "/dm539/cn/new"),
+        ("today_hot", "热门", "/dm301/cn/today-hot"),
+        ("weekly_hot", "本周热门", "/dm170/cn/weekly-hot"),
+        ("monthly_hot", "本月热门", "/dm273/cn/monthly-hot"),
+        ("chinese_subtitle", "中文字幕", "/dm278/cn/chinese-subtitle"),
+        ("uncensored_leak", "无码流出", "/dm817/cn/uncensored-leak"),
+        ("release", "新作上市", "/dm635/cn/release"),
+        ("fc2", "FC2", "/dm597/cn/fc2"),
+    ]
+
     def init(self, extend=""):
-        self.api = "https://apidd.spthgb.com"
         self.jable = "https://jable.sbs"
         self.jable_fallback = "https://jable.tv"
         self.missav = "https://www.missav123.nl"
         self.missav_fallback = "https://www.thisav.my"
+        if str(extend or "").startswith("http"):
+            self.missav = str(extend).rstrip("/")
         self.ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-        parts = (extend or "").split("|")
-        self.device = parts[0] if len(parts) > 0 else ""
-        self.secret = parts[1] if len(parts) > 1 else ""
-        self.token = parts[2] if len(parts) > 2 else ""
 
     def getName(self):
         return "JavDB"
@@ -55,88 +59,123 @@ class Spider(Spider):
                 return ""
             return r.text
         import urllib.request
-        req = urllib.request.Request(url, headers=headers)
-        return urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            return urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
+        except Exception:
+            return ""
 
-    def _api(self, path, query=""):
-        # JD2: canonical 8 行 HMAC-SHA256(secret 文本)
-        ts = str(int(time.time()))
-        nonce = "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(24))
-        body_hash = hashlib.sha256(b"").hexdigest()
-        canonical = "\n".join(["JD2", "GET", path, query, body_hash, ts, nonce, self.device])
-        sign = hmac.new(self.secret.encode(), canonical.encode(), hashlib.sha256).hexdigest()
-        headers = {
-            "User-Agent": "Dart/3.14 (dart:io)",
-            "Accept": "application/json",
-            "x-jd-device": self.device,
-            "x-jd-ts": ts,
-            "x-jd-nonce": nonce,
-            "x-jd-sign": sign,
-        }
-        if self.token:
-            headers["authorization"] = "Bearer " + self.token
-        url = self.api + path + (("?" + query) if query else "")
-        if requests is not None:
-            return requests.get(url, headers=headers, timeout=20).json()
-        import urllib.request, json
-        req = urllib.request.Request(url, headers=headers)
-        return json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore"))
+    # ---- 列表层: MissAV 卡片解析 (学 missav_mianfan.py _parse_cards) ----
+    def _code_of(self, slug):
+        c = str(slug or "").strip().lower()
+        for suf in ("-chinese-subtitle", "-uncensored-leak"):
+            if c.endswith(suf):
+                c = c[: -len(suf)]
+        return c.upper()
 
-    def _movies(self, data):
-        videos = []
-        items = []
-        if isinstance(data, dict):
-            d = data.get("data") or {}
-            if isinstance(d, dict):
-                items = d.get("movies") or d.get("list") or d.get("items") or []
-            elif isinstance(d, list):
-                items = d
-        for m in items:
-            if not isinstance(m, dict):
+    def _parse_cards(self, html):
+        videos, seen = [], {}
+        for chunk in re.split(r'(?=<a\s+[^>]*href=)', html or "", flags=re.I):
+            m = re.search(r'href=["\']([^"\']+)["\']', chunk, re.I)
+            if not m:
                 continue
-            code = m.get("number") or m.get("code") or ""
-            title = m.get("title") or m.get("name") or code
+            href = m.group(1)
+            if any(x in href for x in ("/genres/", "/actresses/", "/makers/", "/search/",
+                                        "flags/", "/localize/", "login", "playlist")):
+                continue
+            clean = href.split("?")[0].rstrip("/")
+            dm = re.search(r"/([A-Za-z0-9_-]+)$", clean)
+            if not dm:
+                continue
+            slug = dm.group(1)
+            seen.setdefault(slug, "")
+            seen[slug] += chunk
+        for slug, blob in seen.items():
+            if "<img" not in blob.lower() and "data-src" not in blob.lower():
+                continue
+            cands = re.findall(r'alt=["\']([^"\']+)["\']', blob, re.I)
+            cands += re.findall(r'title=["\']([^"\']+)["\']', blob, re.I)
+            cands += re.findall(r'>\s*([^<]{4,150}?)\s*</a>', blob)
+            title = ""
+            for t in cands:
+                t = t.strip()
+                if len(t) > len(title) and t.lower() not in (
+                        "4k", "vr", "中文字幕", "无码流出", "今日热门", "本周热门", "新作上市"):
+                    title = t
+            if not title:
+                continue
+            labels = [x for x in ("中文字幕", "无码流出") if x in title]
+            title = re.sub(r'^(?:\[?中文字幕\]?|【中文字幕】|\[?无码流出\]?|【无码流出】)\s*',
+                           '', title, flags=re.I).strip()
+            code = self._code_of(slug)
+            if re.match(r'^[A-Z][A-Z0-9]{1,9}(?:-[A-Z]{2,10})?-\d{2,}[A-Z]*$', code) \
+                    and not title.upper().startswith(code):
+                title = f"{code} {title}".strip()
+            for lab in labels:
+                if lab not in title:
+                    title = f"{title} [{lab}]"
+            pm = re.search(r'(?:data-src|data-original|src)=["\']([^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']',
+                           blob, re.I)
+            if not pm:
+                continue
+            pic = pm.group(1).strip().split("@Referer=")[0]
+            dur_m = re.search(r'(\d{1,2}:\d{2}(?::\d{2})?)', blob)
+            res = "4K" if re.search(r'4[kK]', blob) else "1080P"
+            remarks = f"{res} · {dur_m.group(1)}" if dur_m else res
             videos.append({
-                "vod_id": f"{m.get('id','')}|{code}|{title}",
-                "vod_name": f"{code} {title}".strip(),
-                "vod_pic": m.get("cover_url") or m.get("cover") or m.get("thumb_url") or "",
-                "vod_remarks": str(m.get("release_date") or m.get("score") or ""),
+                "vod_id": f"{slug}|{code}|{pic}|{title.replace('|', '/')}",
+                "vod_name": title,
+                "vod_pic": pic,
+                "vod_remarks": remarks,
             })
         return videos
 
+    def _list_page(self, route, pg):
+        # 主域名空则切备用域名 (同路由)
+        for host in (self.missav, self.missav_fallback):
+            url = host + route + (f"?page={pg}" if pg > 1 else "")
+            videos = self._parse_cards(self._get_text(
+                url, {"User-Agent": self.ua, "Referer": host + "/enter"}))
+            if videos:
+                return videos
+        return []
+
     def homeContent(self, filter):
-        classes = [
-            {"type_id": "latest", "type_name": "最新"},
-            {"type_id": "hot", "type_name": "热门"},
-        ]
-        return {"class": classes, "filters": {}}
+        return {"class": [{"type_id": t, "type_name": n} for t, n, _ in self.ROUTES],
+                "filters": {}}
 
     def homeVideoContent(self):
-        return {"list": self._movies(self._api("/api/v1/movies/latest", "page=1"))}
+        return {"list": self._list_page(self.ROUTES[0][2], 1)}
 
     def categoryContent(self, tid, pg, filter, extend):
         pg = int(pg or 1)
-        path = "/api/v1/movies/latest" if tid == "latest" else "/api/v1/movies/hot"
-        videos = self._movies(self._api(path, f"page={pg}"))
+        route = dict((t, r) for t, _, r in self.ROUTES).get(str(tid), self.ROUTES[0][2])
+        videos = self._list_page(route, pg)
         return {"list": videos, "page": pg, "pagecount": pg + 1 if videos else pg,
                 "limit": len(videos), "total": 9999}
 
     def searchContent(self, key, quick, pg="1"):
         pg = int(pg or 1)
-        videos = self._movies(self._api("/api/v2/search", f"q={quote(key)}&page={pg}"))
+        route = f"/dm247/cn/search/{quote(str(key))}"
+        videos = self._list_page(route, pg)
         return {"list": videos, "page": pg, "pagecount": pg + 1 if videos else pg}
 
     def detailContent(self, ids):
         raw = str(ids[0])
         parts = raw.split("|")
         code = parts[1] if len(parts) > 1 else raw
-        title = parts[2] if len(parts) > 2 else code
+        pic, title = "", code
+        if len(parts) > 3 and parts[2].startswith("http"):
+            pic, title = parts[2], "|".join(parts[3:])
+        elif len(parts) > 2:
+            title = "|".join(parts[2:])
+        slug = code.lower()
         vod = {
             "vod_id": raw,
-            "vod_name": f"{code} {title}".strip(),
-            "vod_pic": "",
+            "vod_name": title if title.upper().startswith(code.upper()) else f"{code} {title}".strip(),
+            "vod_pic": pic,
             "vod_play_from": "Jable解析$$$MissAV解析$$$Jable嗅探$$$MissAV嗅探",
-            "vod_play_url": f"播放${code}$$$播放${code}$$$播放$sniff:{self.jable}/videos/{code.lower()}/$$$播放$sniff:{self.missav}/dm247/cn/{code.lower()}",
+            "vod_play_url": f"播放${code}$$$播放${code}$$$播放$sniff:{self.jable}/videos/{slug}/$$$播放$sniff:{self.missav}/dm247/cn/{slug}",
         }
         return {"list": [vod]}
 
