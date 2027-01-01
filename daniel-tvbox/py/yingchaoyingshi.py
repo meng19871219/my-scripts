@@ -8,15 +8,18 @@ try:
     from base.spider import Spider as _Base
 except Exception:
     _Base = object
-requests = None  # stdlib only: Chaquo 环境不依赖 requests
+try:
+    import requests
+except Exception:
+    requests = None  # 无 requests 时走 urllib 兜底
 
 HOST = "https://yc.movie1080.online"
 SITE_NAME = "影巢影视"
 DETAIL_RE = r"/vodplay/\d+-\d+-\d+\.html"
 TYPE_RE = r"/vodtype/(\d+)"
 PLAY_RE = r"/vodplay/"
-CAT_TMPLS = ['/vodshow/{tid}---{pg}.html', '/vodtype/{tid}.html']
-SEARCH_TMPL = "/vodsearch/{key}---{pg}.html"
+CAT_TMPLS = ['/vodtype/{tid}.html', '/vodshow/{tid}--------{pg}---.html', '/vodshow/{tid}-----------.html']
+SEARCH_TMPL = "/vodsearch/{key}-------------.html"
 FALLBACK_CATS = [('1', '电影'), ('2', '电视剧'), ('3', '综艺'), ('4', '动漫')]
 BAD_CAT = ("伦理","论理","理论","里番","擦边","三级","两性","写真","福利","成人","热舞")
 UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
@@ -63,9 +66,10 @@ class Spider(_Base):
             try:
                 r = requests.get(url, headers=self.headers, timeout=12, verify=False)
                 r.encoding = r.apparent_encoding or "utf-8"
-                return self._decode(r.text)
+                if r.text and len(r.text) > 500:
+                    return self._decode(r.text)
             except Exception:
-                return ""
+                pass
         try:
             import urllib.request, ssl
             req = urllib.request.Request(url, headers=self.headers)
@@ -100,7 +104,7 @@ class Spider(_Base):
             if title in ("立即播放", "正片"):
                 title = ""
             pic = ""
-            pm = re.search(r'(?:data-original|data-src|src)=["\']([^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']', attrs + inner, re.I)
+            pm = re.search(r'(?:data-original|data-src)=["\']([^"\']+)["\']', attrs + inner, re.I) or re.search(r'(?:src)=["\']([^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']', attrs + inner, re.I) or re.search(r'url\((https?://[^)]+\.(?:jpg|jpeg|png|webp))\)', attrs, re.I)
             if pm:
                 pic = urljoin(HOST + "/", pm.group(1))
             if full in seen:
@@ -177,7 +181,7 @@ class Spider(_Base):
         if re.search(r"\.(m3u8|mp4)(\?|$)", url):
             return {"parse": 0, "url": url, "header": {"Referer": HOST + "/", "User-Agent": UA}}
         html = self._get(url)
-        m = re.search(r"player_aaaa\s*=\s*(\{.*?\})\s*</script>", html, re.S) or re.search(r"player_aaaa\s*=\s*(\{.*)", html, re.S)
+        m = re.search(r"player_(?:aaaa|data)\s*=\s*(\{.*?\})\s*</script>", html, re.S) or re.search(r"player_(?:aaaa|data)\s*=\s*(\{.*)", html, re.S)
         if m:
             try:
                 data = json.loads(m.group(1).rstrip(";"))
@@ -191,7 +195,7 @@ class Spider(_Base):
                     return {"parse": 0, "url": stream, "header": {"Referer": HOST + "/", "User-Agent": UA}}
             except Exception:
                 pass
-        sm = re.search(r'https?://[^"\'\s<>]+\.(?:m3u8|mp4)[^"\'\s<>]*', html)
+        sm = re.search(r'https?://[^"\'\s<>]+\.(?:m3u8|mp4)[^"\'\s<>]*', html.replace("\\/", "/"))
         if sm:
             return {"parse": 0, "url": sm.group(0).replace("\\/", "/"), "header": {"Referer": HOST + "/", "User-Agent": UA}}
         return {"parse": 1, "url": url, "header": {"Referer": HOST + "/", "User-Agent": UA}}

@@ -41,7 +41,7 @@ class Spider(_Base):
                 chunks=[]
                 while True:
                     try:
-                        c=resp.read(65536)
+                        c=resp.read1(65536)
                     except http.client.IncompleteRead as e:
                         chunks.append(e.partial or b""); break
                     except Exception:
@@ -173,6 +173,15 @@ class Spider(_Base):
         if re.search(r"\.(m3u8|mp4)(\?|$)", url):
             return {"parse": 0, "url": url, "header": {"Referer": HOST + "/", "User-Agent": UA}}
         html = self._get(url)
+        mu = re.search(r'[?&]mu=([^&"\']+)', html)
+        if mu:
+            try:
+                raw = unquote(mu.group(1)); raw += "=" * (-len(raw) % 4)
+                stream = base64.b64decode(raw).decode("utf-8", "ignore")
+                if stream.startswith("http") and re.search(r"\.(m3u8|mp4)(\?|$)", stream):
+                    return {"parse": 0, "url": stream, "header": {"Referer": HOST + "/", "User-Agent": UA}}
+            except Exception:
+                pass
         m = re.search(r"player_aaaa\s*=\s*(\{.*?\})\s*</script>", html, re.S) or re.search(r"player_aaaa\s*=\s*(\{.*)", html, re.S)
         if m:
             try:

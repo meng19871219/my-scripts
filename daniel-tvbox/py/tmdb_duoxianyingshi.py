@@ -10,13 +10,13 @@ except Exception:
     _Base = object
 requests = None  # stdlib only: Chaquo 环境不依赖 requests
 
-API = "https://www.mdzyapi.com/api.php/provide/vod/"
+API = "http://www.mdzyapi.com/api.php/provide/vod/"
 SITE_NAME = "TMDB多线影视"
 UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
 
 class Spider(_Base):
     def __init__(self):
-        self.headers = {"User-Agent": UA}
+        self.headers = {"User-Agent": UA, "Accept-Encoding": "identity"}
         if "HOST" in globals():
             self.headers["Referer"] = HOST + "/"
     def getDependence(self):
@@ -24,7 +24,7 @@ class Spider(_Base):
     def getName(self):
         return SITE_NAME
     def init(self, extend=""):
-        self.headers = {"User-Agent": UA}
+        self.headers = {"User-Agent": UA, "Accept-Encoding": "identity"}
     def _readall(self, req, ctx):
         import urllib.request, http.client
         last=b""
@@ -53,15 +53,17 @@ class Spider(_Base):
         return last
     def _api(self, params):
         url = API + "?" + params
-        try:
-            if requests is not None:
-                return requests.get(url, headers=self.headers, timeout=15, verify=False).json()
-            import urllib.request, ssl
-            req = urllib.request.Request(url, headers=self.headers)
-            ctx = ssl._create_unverified_context()
-            return json.loads(self._readall(req, ctx).decode("utf-8", "ignore"))
-        except Exception:
-            return {}
+        for _ in range(4):  # 接口偶发截断响应，截断的 JSON 解析必失败，重试整请求
+            try:
+                if requests is not None:
+                    return requests.get(url, headers=self.headers, timeout=15, verify=False).json()
+                import urllib.request, ssl
+                req = urllib.request.Request(url, headers=self.headers)
+                ctx = ssl._create_unverified_context()
+                return json.loads(self._readall(req, ctx).decode("utf-8", "ignore"))
+            except Exception:
+                continue
+        return {}
     def _item(self, v):
         return {"vod_id": str(v.get("vod_id", "")), "vod_name": v.get("vod_name", ""),
                  "vod_pic": v.get("vod_pic", ""), "vod_remarks": v.get("vod_remarks", "")}

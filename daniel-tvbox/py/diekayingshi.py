@@ -16,7 +16,7 @@ DETAIL_RE = r"/vod/player/\d+/\d+"
 TYPE_RE = r"/vod/1/(\d+)/0"
 PLAY_RE = r"/vod/player/"
 CAT_TMPLS = ['/vod/{pg}/{tid}/0']
-SEARCH_TMPL = ""
+SEARCH_TMPL = "/public/auto/search1.html?keyword={key}"
 FALLBACK_CATS = [('1', '电影'), ('2', '电视剧'), ('3', '综艺'), ('4', '动漫')]
 BAD_CAT = ("伦理","论理","理论","里番","擦边","三级","两性","写真","福利","成人","热舞")
 UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
@@ -41,7 +41,7 @@ class Spider(_Base):
                 chunks=[]
                 while True:
                     try:
-                        c=resp.read(65536)
+                        c=resp.read1(65536)
                     except http.client.IncompleteRead as e:
                         chunks.append(e.partial or b""); break
                     except Exception:

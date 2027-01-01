@@ -14,9 +14,9 @@ HOST = "https://4k01.pianku.online"
 SITE_NAME = "片库7"
 DETAIL_RE = r"/work/\d+"
 TYPE_RE = r"/show\?kind=([\w%]+)"
-PLAY_RE = r"/work/"
-CAT_TMPLS = ['/show?kind={tid}']
-SEARCH_TMPL = "/show?search={key}"
+PLAY_RE = r"/play/\d+"
+CAT_TMPLS = ['/show?kind={tid}&page={pg}']
+SEARCH_TMPL = "/search?q={key}"
 FALLBACK_CATS = [('1', '电影'), ('2', '电视剧'), ('3', '综艺'), ('4', '动漫')]
 BAD_CAT = ("伦理","论理","理论","里番","擦边","三级","两性","写真","福利","成人","热舞")
 UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
@@ -37,11 +37,12 @@ class Spider(_Base):
         last=b""
         for _ in range(2):
             try:
-                resp=urllib.request.urlopen(req, timeout=15, context=ctx)
+                opener=getattr(self,"_opener",None)
+                resp=opener.open(req, timeout=15) if opener else urllib.request.urlopen(req, timeout=15, context=ctx)
                 chunks=[]
                 while True:
                     try:
-                        c=resp.read(65536)
+                        c=resp.read1(65536)
                     except http.client.IncompleteRead as e:
                         chunks.append(e.partial or b""); break
                     except Exception:
@@ -67,7 +68,12 @@ class Spider(_Base):
             except Exception:
                 return ""
         try:
-            import urllib.request, ssl
+            import urllib.request, ssl, http.cookiejar
+            if getattr(self, "_opener", None) is None:
+                ctx0 = ssl._create_unverified_context()
+                self._opener = urllib.request.build_opener(
+                    urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()),
+                    urllib.request.HTTPSHandler(context=ctx0))
             req = urllib.request.Request(url, headers=self.headers)
             ctx = ssl._create_unverified_context()
             return self._decode(self._readall(req, ctx).decode("utf-8", "ignore"))
@@ -139,6 +145,7 @@ class Spider(_Base):
     def searchContent(self, key, quick, pg="1"):
         if not SEARCH_TMPL:
             return {"list": [], "page": 1, "pagecount": 1, "limit": 0, "total": 0}
+        self._get(HOST + "/")  # prime session cookie, search is human-gated without it
         url = HOST + SEARCH_TMPL.format(key=quote(key), pg=pg)
         lst = self._cards(self._get(url))
         return {"list": lst, "page": int(pg), "pagecount": int(pg) + 1, "limit": len(lst), "total": 9999}

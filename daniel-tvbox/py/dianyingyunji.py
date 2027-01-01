@@ -8,12 +8,15 @@ try:
     from base.spider import Spider as _Base
 except Exception:
     _Base = object
-requests = None  # stdlib only: Chaquo 环境不依赖 requests
+try:
+    import requests
+except Exception:
+    requests = None  # 无 requests 时走 urllib 兜底
 
 HOST = "https://dyyjpro.com"
 SITE_NAME = "电影云集"
 DETAIL_RE = r"/\d+\.html"
-TYPE_RE = r"/category/([a-z]+)"
+TYPE_RE = r"/category/([A-Za-z0-9%/_-]+?)(?:/page/\d+)?$"
 PLAY_RE = r"(pan\.baidu|aliyundrive|pan\.quark|magnet:|115\.com)"
 CAT_TMPLS = ['/category/{tid}/page/{pg}', '/category/{tid}']
 SEARCH_TMPL = "/?s={key}"
@@ -63,9 +66,10 @@ class Spider(_Base):
             try:
                 r = requests.get(url, headers=self.headers, timeout=12, verify=False)
                 r.encoding = r.apparent_encoding or "utf-8"
-                return self._decode(r.text)
+                if r.text and len(r.text) > 500:
+                    return self._decode(r.text)
             except Exception:
-                return ""
+                pass
         try:
             import urllib.request, ssl
             req = urllib.request.Request(url, headers=self.headers)
@@ -89,6 +93,8 @@ class Spider(_Base):
             if not re.search(DETAIL_RE, href):
                 continue
             full = urljoin(HOST + "/", href)
+            if "真人访问验证" in (attrs + inner) or "网站频繁遭受攻击" in (attrs + inner):
+                continue
             title = ""
             tm = re.search(r'title=["\']([^"\']+)["\']', attrs) or re.search(r'alt=["\']([^"\']+)["\']', inner)
             if tm:
@@ -114,16 +120,22 @@ class Spider(_Base):
             items.append({"vod_id": full, "vod_name": " ".join((title or "未知").split()), "vod_pic": pic.replace("&amp;","&"), "vod_remarks": ""})
         return [i for i in items if i["vod_name"] not in ("", "未知") or i["vod_pic"]]
     def _cats(self, html):
-        cats, seen = [], set()
+        cats, seen = [], {}
         for m in re.finditer(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
             href, name = m.group(1), re.sub(r"<[^>]+>", "", m.group(2)).strip()
             mm = re.search(TYPE_RE, href)
-            if not mm or not name or len(name) > 8 or name in seen:
+            if not mm or not name or len(name) > 8:
                 continue
             if any(b in name for b in BAD_CAT):
                 continue
-            seen.add(name)
-            cats.append({"type_id": mm.group(1), "type_name": name})
+            tid = mm.group(1)
+            if name in seen:
+                # 导航子分类链接指向父分类，后文卡片里的子分类链接才是真 slug，长的覆盖短的
+                if len(tid) > len(cats[seen[name]]["type_id"]):
+                    cats[seen[name]]["type_id"] = tid
+                continue
+            seen[name] = len(cats)
+            cats.append({"type_id": tid, "type_name": name})
         return cats or [{"type_id": k, "type_name": v} for k, v in FALLBACK_CATS]
     def homeContent(self, filter):
         html = self._get(HOST + "/")
@@ -160,7 +172,7 @@ class Spider(_Base):
                 full = urljoin(HOST + "/", href)
                 if full not in seen:
                     seen.add(full)
-                    plays.append((label or "播放", full))
+                    plays.append(((label if label and not label.startswith("http") else "网盘"), full))
         if plays:
             groups = {}
             for label, full in plays:
@@ -177,7 +189,7 @@ class Spider(_Base):
         if re.search(r"\.(m3u8|mp4)(\?|$)", url):
             return {"parse": 0, "url": url, "header": {"Referer": HOST + "/", "User-Agent": UA}}
         html = self._get(url)
-        m = re.search(r"player_aaaa\s*=\s*(\{.*?\})\s*</script>", html, re.S) or re.search(r"player_aaaa\s*=\s*(\{.*)", html, re.S)
+        m = re.search(r"player_(?:aaaa|data)\s*=\s*(\{.*?\})\s*</script>", html, re.S) or re.search(r"player_(?:aaaa|data)\s*=\s*(\{.*)", html, re.S)
         if m:
             try:
                 data = json.loads(m.group(1).rstrip(";"))
@@ -191,7 +203,7 @@ class Spider(_Base):
                     return {"parse": 0, "url": stream, "header": {"Referer": HOST + "/", "User-Agent": UA}}
             except Exception:
                 pass
-        sm = re.search(r'https?://[^"\'\s<>]+\.(?:m3u8|mp4)[^"\'\s<>]*', html)
+        sm = re.search(r'https?://[^"\'\s<>]+\.(?:m3u8|mp4)[^"\'\s<>]*', html.replace("\\/", "/"))
         if sm:
             return {"parse": 0, "url": sm.group(0).replace("\\/", "/"), "header": {"Referer": HOST + "/", "User-Agent": UA}}
         return {"parse": 1, "url": url, "header": {"Referer": HOST + "/", "User-Agent": UA}}

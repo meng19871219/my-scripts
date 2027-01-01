@@ -8,14 +8,17 @@ try:
     from base.spider import Spider as _Base
 except Exception:
     _Base = object
-requests = None  # stdlib only: Chaquo 环境不依赖 requests
+try:
+    import requests
+except Exception:
+    requests = None  # 无 requests 时走 urllib 兜底
 
 HOST = "https://nnyy.la"
 SITE_NAME = "努努影院"
 DETAIL_RE = r"/vodplay/(\d+)-\d+-\d+\.html"
 TYPE_RE = r"/vodshow/(\d+)-+\.html"
 PLAY_RE = r"/vodplay/"
-CAT_TMPLS = ['/vodshow/{tid}-----------.html']
+CAT_TMPLS = ['/vodshow/{tid}--------{pg}---.html', '/vodshow/{tid}-----------.html']
 SEARCH_TMPL = "/vodsearch/{key}-------------.html"
 FALLBACK_CATS = [('1', '电影'), ('2', '电视剧'), ('3', '综艺'), ('4', '动漫')]
 BAD_CAT = ("伦理","论理","理论","里番","擦边","三级","两性","写真","福利","成人","热舞")
@@ -63,9 +66,10 @@ class Spider(_Base):
             try:
                 r = requests.get(url, headers=self.headers, timeout=12, verify=False)
                 r.encoding = r.apparent_encoding or "utf-8"
-                return self._decode(r.text)
+                if r.text and len(r.text) > 500:
+                    return self._decode(r.text)
             except Exception:
-                return ""
+                pass
         try:
             import urllib.request, ssl
             req = urllib.request.Request(url, headers=self.headers)
@@ -142,6 +146,27 @@ class Spider(_Base):
         url = HOST + SEARCH_TMPL.format(key=quote(key), pg=pg)
         lst = self._cards(self._get(url))
         return {"list": lst, "page": int(pg), "pagecount": int(pg) + 1, "limit": len(lst), "total": 9999}
+    def _rc4(self, hexs):
+        key = b"i_love_you"
+        try:
+            data = bytes.fromhex(hexs)
+        except Exception:
+            return ""
+        box = list(range(256)); j = 0
+        for i in range(256):
+            j = (j + box[i] + key[i % len(key)]) % 256
+            box[i], box[j] = box[j], box[i]
+        i = j = 0; out = bytearray()
+        for b in data:
+            i = (i + 1) % 256; j = (j + box[i]) % 256
+            box[i], box[j] = box[j], box[i]
+            out.append(b ^ box[(box[i] + box[j]) % 256])
+        return out.decode("utf-8", "ignore")
+    def _dict_urls(self, html):
+        urls = {}
+        for m in re.finditer(r'urlDictionary\[(\d+)\]\[(\d+)\]\s*=\s*"([0-9a-fA-F]+)"', html):
+            urls[(m.group(1), m.group(2))] = self._rc4(m.group(3))
+        return urls
     def detailContent(self, ids):
         url = ids[0] if str(ids[0]).startswith("http") else urljoin(HOST + "/", str(ids[0]))
         html = self._get(url)
@@ -149,6 +174,28 @@ class Spider(_Base):
         name = re.sub(r"<[^>]+>", "", tm.group(1)).strip().split("-")[0].split("_")[0] if tm else SITE_NAME
         pm = re.search(r'property=["\']og:image["\'][^>]+content=["\']([^"\']+)', html) or re.search(r'(?:data-original|data-src)=["\']([^"\']+\.(?:jpg|png|webp)[^"\']*)', html, re.I)
         pic = urljoin(HOST + "/", pm.group(1)) if pm else ""
+        dict_urls = self._dict_urls(html)
+        if dict_urls:
+            vid = re.search(r"/vodplay/(\d+)-", url)
+            vid = vid.group(1) if vid else "0"
+            line_names = dict(re.findall(r'<dt data-sid="(\d+)"[^>]*>([^<]+)</dt>', html))
+            labels = {}
+            for lm in re.finditer(r'<li data-sid="(\d+)" data-nid="(\d+)"[^>]*>\s*<a[^>]*>(.*?)</a>', html, re.S):
+                labels[(lm.group(1), lm.group(2))] = re.sub(r"<[^>]+>", "", lm.group(3)).strip() or ("第" + lm.group(2) + "集")
+            groups = {}
+            for (sid, nid) in sorted(dict_urls, key=lambda x: (int(x[0]), int(x[1]))):
+                label = labels.get((sid, nid), "第" + nid + "集").replace("$", "").replace("#", "")
+                groups.setdefault(sid, []).append(label + "$" + HOST + "/vodplay/" + vid + "-" + sid + "-" + nid + ".html")
+            order = sorted(groups, key=lambda x: int(x))
+            play_from = "$$$".join(re.sub(r"\(\d+\)$", "", line_names.get(k, "线路" + k)).strip() or ("线路" + k) for k in order)
+            play_url = "$$$".join("#".join(groups[k]) for k in order)
+            for h1 in re.finditer(r"<h1[^>]*>(.*?)</h1>", html, re.S | re.I):
+                cand = re.sub(r"<[^>]+>", "", h1.group(1)).strip()
+                cand = re.sub(r"\(\d{4}\)|\d+\.\d+$", "", cand).strip()
+                if cand and len(cand) < 60 and SITE_NAME not in cand:
+                    name = cand
+                    break
+            return {"list": [{"vod_id": url, "vod_name": name, "vod_pic": pic, "vod_play_from": play_from, "vod_play_url": play_url}]}
         plays, seen = [], set()
         for m in re.finditer(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
             href, label = m.group(1), re.sub(r"<[^>]+>", "", m.group(2)).strip()
@@ -173,7 +220,15 @@ class Spider(_Base):
         if re.search(r"\.(m3u8|mp4)(\?|$)", url):
             return {"parse": 0, "url": url, "header": {"Referer": HOST + "/", "User-Agent": UA}}
         html = self._get(url)
-        m = re.search(r"player_aaaa\s*=\s*(\{.*?\})\s*</script>", html, re.S) or re.search(r"player_aaaa\s*=\s*(\{.*)", html, re.S)
+        dict_urls = self._dict_urls(html)
+        if dict_urls:
+            mm = re.search(r"/vodplay/\d+-(\d+)-(\d+)\.html", url)
+            stream = dict_urls.get((mm.group(1), mm.group(2)), "") if mm else ""
+            if not stream:
+                stream = next(iter(dict_urls.values()), "")
+            if stream.startswith("http"):
+                return {"parse": 0, "url": stream, "header": {"Referer": HOST + "/", "User-Agent": UA}}
+        m = re.search(r"player_(?:aaaa|data)\s*=\s*(\{.*?\})\s*</script>", html, re.S) or re.search(r"player_(?:aaaa|data)\s*=\s*(\{.*)", html, re.S)
         if m:
             try:
                 data = json.loads(m.group(1).rstrip(";"))
@@ -187,7 +242,7 @@ class Spider(_Base):
                     return {"parse": 0, "url": stream, "header": {"Referer": HOST + "/", "User-Agent": UA}}
             except Exception:
                 pass
-        sm = re.search(r'https?://[^"\'\s<>]+\.(?:m3u8|mp4)[^"\'\s<>]*', html)
+        sm = re.search(r'https?://[^"\'\s<>]+\.(?:m3u8|mp4)[^"\'\s<>]*', html.replace("\\/", "/"))
         if sm:
             return {"parse": 0, "url": sm.group(0).replace("\\/", "/"), "header": {"Referer": HOST + "/", "User-Agent": UA}}
         return {"parse": 1, "url": url, "header": {"Referer": HOST + "/", "User-Agent": UA}}

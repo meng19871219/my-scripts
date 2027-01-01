@@ -10,14 +10,14 @@ except Exception:
     _Base = object
 requests = None  # stdlib only: Chaquo 环境不依赖 requests
 
-HOST = 'https://imxvod.com'
+HOST = 'https://mxvod.org'
 SITE_NAME = 'IMXVOD影视'
-DETAIL_RE = '/voddetail/\\d+\\.html'
-TYPE_RE = '/vodtype/(\\d+)\\.html'
+DETAIL_RE = r'/voddetail/\d+\.html'
+TYPE_RE = r'/vodtype/([a-z]+)\.html'
 PLAY_RE = '/vodplay/'
-CAT_TMPLS = ['/vodshow/{tid}-----------.html', '/vodtype/{tid}.html']
+CAT_TMPLS = ['/vodshow/{tid}-----------{pg}.html', '/vodtype/{tid}.html']
 SEARCH_TMPL = '/vodsearch/-------------.html?wd={key}'
-FALLBACK_CATS = [('1', '电影'), ('2', '电视剧'), ('3', '综艺'), ('4', '动漫')]
+FALLBACK_CATS = [('dianying', '电影'), ('dianshiju', '电视剧'), ('zongyi', '综艺'), ('dongman', '动漫')]
 BAD_CAT = ("伦理","论理","理论","里番","擦边","三级","两性","写真","福利","成人","热舞")
 UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
 
@@ -35,13 +35,13 @@ class Spider(_Base):
     def _readall(self, req, ctx):
         import urllib.request, http.client
         last=b""
-        for _ in range(2):
+        for _ in range(4):
             try:
                 resp=urllib.request.urlopen(req, timeout=15, context=ctx)
                 chunks=[]
                 while True:
                     try:
-                        c=resp.read(65536)
+                        c=resp.read1(65536)
                     except http.client.IncompleteRead as e:
                         chunks.append(e.partial or b""); break
                     except Exception:
@@ -100,7 +100,9 @@ class Spider(_Base):
             if not title:
                 title = re.sub(r"<[^>]+>", "", inner).strip()
             pic = ""
-            pm = re.search(r'(?:data-original|data-src|src)=["\']([^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']', attrs + inner, re.I)
+            pm = re.search(r'(?:data-original|data-src|src)=["\']([^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']', attrs + inner, re.I) or re.search(r'url\(([^)]+\.(?:jpg|jpeg|png|webp)[^)]*)\)', attrs + inner, re.I)
+            if not pm:
+                pm = re.search(r'<img[^>]+data-src=["\']([^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']', html[m.end():m.end() + 400], re.I)
             if pm:
                 pic = urljoin(HOST + "/", pm.group(1))
             if full in seen:
@@ -118,11 +120,11 @@ class Spider(_Base):
         for m in re.finditer(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
             href, name = m.group(1), re.sub(r"<[^>]+>", "", m.group(2)).strip()
             mm = re.search(TYPE_RE, href)
-            if not mm or not name or len(name) > 8 or name in seen:
+            if not mm or not name or len(name) > 8 or name in seen or mm.group(1) in seen or name.startswith("更多"):
                 continue
             if any(b in name for b in BAD_CAT):
                 continue
-            seen.add(name)
+            seen.add(name); seen.add(mm.group(1))
             cats.append({"type_id": mm.group(1), "type_name": name})
         return cats or [{"type_id": k, "type_name": v} for k, v in FALLBACK_CATS]
     def homeContent(self, filter):

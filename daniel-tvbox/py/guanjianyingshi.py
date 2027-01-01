@@ -14,16 +14,16 @@ HOST = "https://www.pandaguard.com"
 SITE_NAME = "冠建影视"
 DETAIL_RE = r"/jieshao/\d+/"
 TYPE_RE = r"/lanmu/(\d+)/"
-PLAY_RE = r"/play/"
+PLAY_RE = r"/bofang/"
 CAT_TMPLS = ['/lanmu/{tid}/']
-SEARCH_TMPL = "/search?wd={key}"
+SEARCH_TMPL = "/vodsearch/{key}-------------/"
 FALLBACK_CATS = [('1', '电影'), ('2', '电视剧'), ('3', '综艺'), ('4', '动漫')]
 BAD_CAT = ("伦理","论理","理论","里番","擦边","三级","两性","写真","福利","成人","热舞")
 UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
 
 class Spider(_Base):
     def __init__(self):
-        self.headers = {"User-Agent": UA}
+        self.headers = {"User-Agent": UA, "Accept-Encoding": "identity"}
         if "HOST" in globals():
             self.headers["Referer"] = HOST + "/"
     def getDependence(self):
@@ -31,7 +31,7 @@ class Spider(_Base):
     def getName(self):
         return SITE_NAME
     def init(self, extend=""):
-        self.headers = {"User-Agent": UA, "Referer": HOST + "/"}
+        self.headers = {"User-Agent": UA, "Accept-Encoding": "identity", "Referer": HOST + "/"}
     def _readall(self, req, ctx):
         import urllib.request, http.client
         last=b""
@@ -160,7 +160,7 @@ class Spider(_Base):
         if plays:
             groups = {}
             for label, full in plays:
-                mm = re.search(r"-(\d+)-(\d+)\.", full)
+                mm = re.search(r"-(\d+)-\d+[/.]", full)
                 line = mm.group(1) if mm else "1"
                 groups.setdefault(line, []).append(label.replace("$", "").replace("#", "") + "$" + full)
             play_from = "$$$".join("线路" + k for k in sorted(groups, key=lambda x: int(x) if x.isdigit() else 99))
@@ -184,7 +184,9 @@ class Spider(_Base):
                     stream = re.sub(r"%u([0-9a-fA-F]{4})", lambda x: chr(int(x.group(1), 16)), stream)
                     stream = unquote(stream)
                 if stream.startswith("http"):
-                    return {"parse": 0, "url": stream, "header": {"Referer": HOST + "/", "User-Agent": UA}}
+                    if re.search(r"\.(m3u8|mp4)(\?|$)", stream):
+                        return {"parse": 0, "url": stream, "header": {"Referer": HOST + "/", "User-Agent": UA}}
+                    return {"parse": 1, "url": stream, "header": {"Referer": HOST + "/", "User-Agent": UA}}
             except Exception:
                 pass
         sm = re.search(r'https?://[^"\'\s<>]+\.(?:m3u8|mp4)[^"\'\s<>]*', html)

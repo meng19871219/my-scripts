@@ -28,13 +28,13 @@ class Spider(_Base):
     def _readall(self, req, ctx):
         import urllib.request, http.client
         last=b""
-        for _ in range(2):
+        for _ in range(4):
             try:
                 resp=urllib.request.urlopen(req, timeout=15, context=ctx)
                 chunks=[]
                 while True:
                     try:
-                        c=resp.read(65536)
+                        c=resp.read1(65536)
                     except http.client.IncompleteRead as e:
                         chunks.append(e.partial or b""); break
                     except Exception:
@@ -70,7 +70,8 @@ class Spider(_Base):
         bad = ("伦理","论理","理论","里番","擦边","三级","两性","写真","福利","成人","热舞")
         cats = [{"type_id": str(c.get("type_id")), "type_name": c.get("type_name", "")}
                 for c in data.get("class", []) if c.get("type_name") and not any(b in c.get("type_name", "") for b in bad)]
-        lst = [self._item(v) for v in data.get("list", [])]
+        detail = self._api("ac=detail&pg=1")
+        lst = [self._item(v) for v in detail.get("list", [])] or [self._item(v) for v in data.get("list", [])]
         self._home_list = {"class": cats, "list": lst}.get("list", [])
         return {"class": cats, "list": lst}
     def homeVideoContent(self):
@@ -80,13 +81,27 @@ class Spider(_Base):
     def categoryContent(self, tid, pg, filter, extend):
         data = self._api("ac=detail&t=%s&pg=%s" % (tid, pg))
         lst = [self._item(v) for v in data.get("list", [])]
+        if not lst:
+            # parent types (1-4) hold no vods directly; filter recent pages by type_id_1
+            seen = set()
+            for p in range(int(pg), int(pg) + 6):
+                for v in self._api("ac=detail&pg=%s" % p).get("list", []):
+                    if str(v.get("type_id_1")) == str(tid) and v.get("vod_id") not in seen:
+                        seen.add(v.get("vod_id")); lst.append(self._item(v))
+                if len(lst) >= 20:
+                    break
+            return {"list": lst[:20], "page": int(pg), "pagecount": int(pg) + 1,
+                     "limit": len(lst[:20]), "total": 9999}
         return {"list": lst, "page": int(pg), "pagecount": int(data.get("pagecount", pg)),
                  "limit": len(lst), "total": int(data.get("total", len(lst)))}
     def searchContent(self, key, quick, pg="1"):
-        data = self._api("ac=detail&wd=%s&pg=%s" % (quote(key), pg))
-        lst = [self._item(v) for v in data.get("list", [])]
-        return {"list": lst, "page": int(pg), "pagecount": int(data.get("pagecount", pg)),
-                 "limit": len(lst), "total": int(data.get("total", len(lst)))}
+        # API replies 暂不支持搜索 for wd; scan recent pages and match by name
+        lst, seen = [], set()
+        for p in range(1, 16):
+            for v in self._api("ac=detail&pg=%s" % p).get("list", []):
+                if key.lower() in str(v.get("vod_name", "")).lower() and v.get("vod_id") not in seen:
+                    seen.add(v.get("vod_id")); lst.append(self._item(v))
+        return {"list": lst, "page": 1, "pagecount": 1, "limit": len(lst), "total": len(lst)}
     def detailContent(self, ids):
         data = self._api("ac=detail&ids=%s" % ids[0])
         out = []

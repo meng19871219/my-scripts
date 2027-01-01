@@ -23,7 +23,7 @@ UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Sa
 
 class Spider(_Base):
     def __init__(self):
-        self.headers = {"User-Agent": UA}
+        self.headers = {"User-Agent": UA, "Accept-Encoding": "identity"}
         if "HOST" in globals():
             self.headers["Referer"] = HOST + "/"
     def getDependence(self):
@@ -31,7 +31,7 @@ class Spider(_Base):
     def getName(self):
         return SITE_NAME
     def init(self, extend=""):
-        self.headers = {"User-Agent": UA, "Referer": HOST + "/"}
+        self.headers = {"User-Agent": UA, "Accept-Encoding": "identity", "Referer": HOST + "/"}
     def _readall(self, req, ctx):
         import urllib.request, http.client
         last=b""

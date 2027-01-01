@@ -23,7 +23,7 @@ UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Sa
 
 class Spider(_Base):
     def __init__(self):
-        self.headers = {"User-Agent": UA}
+        self.headers = {"User-Agent": UA, "Accept-Encoding": "identity"}
         if "HOST" in globals():
             self.headers["Referer"] = HOST + "/"
     def getDependence(self):
@@ -31,7 +31,7 @@ class Spider(_Base):
     def getName(self):
         return SITE_NAME
     def init(self, extend=""):
-        self.headers = {"User-Agent": UA, "Referer": HOST + "/"}
+        self.headers = {"User-Agent": UA, "Accept-Encoding": "identity", "Referer": HOST + "/"}
     def _readall(self, req, ctx):
         import urllib.request, http.client
         last=b""
@@ -145,8 +145,9 @@ class Spider(_Base):
     def detailContent(self, ids):
         url = ids[0] if str(ids[0]).startswith("http") else urljoin(HOST + "/", str(ids[0]))
         html = self._get(url)
-        tm = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S | re.I) or re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
-        name = re.sub(r"<[^>]+>", "", tm.group(1)).strip().split("-")[0].split("_")[0] if tm else SITE_NAME
+        h1s = [re.sub(r"<[^>]+>", "", x).strip() for x in re.findall(r"<h1[^>]*>(.*?)</h1>", html, re.S | re.I)]
+        tm = re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
+        name = next((x for x in h1s if x), "") or (re.sub(r"<[^>]+>", "", tm.group(1)).strip().split("-")[0].split("_")[0] if tm else SITE_NAME)
         pm = re.search(r'property=["\']og:image["\'][^>]+content=["\']([^"\']+)', html) or re.search(r'(?:data-original|data-src)=["\']([^"\']+\.(?:jpg|png|webp)[^"\']*)', html, re.I)
         pic = urljoin(HOST + "/", pm.group(1)) if pm else ""
         plays, seen = [], set()
