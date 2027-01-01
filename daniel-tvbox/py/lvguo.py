@@ -4,8 +4,8 @@ import json
 import re
 import sys
 from urllib.parse import quote
+from urllib.request import Request, urlopen
 
-import requests
 
 sys.path.append('..')
 try:
@@ -26,12 +26,24 @@ CLASSES = [
 ]
 
 
+def _fetch(url, headers):
+    try:
+        req = Request(url, headers=headers)
+        with urlopen(req, timeout=15) as r:
+            if r.status == 200:
+                return r.read().decode("utf-8", "ignore")
+    except Exception:
+        pass
+    return ""
+
 class Spider(BaseSpider):
     def __init__(self):
         super(Spider, self).__init__()
         self.host = HOST
-        self.session = requests.Session()
         self.headers = {"User-Agent": UA, "Referer": HOST + "/"}
+
+    def getName(self):
+        return "绿果短剧"
 
     def init(self, extend=""):
         if isinstance(extend, str) and extend.startswith("http"):
@@ -40,13 +52,9 @@ class Spider(BaseSpider):
 
     def _api(self, path):
         try:
-            r = self.session.get(self.host + "/api/v1" + path,
-                                 headers=self.headers, timeout=15)
-            if r.status_code == 200:
-                return r.json()
+            return json.loads(_fetch(self.host + "/api/v1" + path, self.headers) or "{}")
         except Exception:
-            pass
-        return {}
+            return {}
 
     @staticmethod
     def _card(d):

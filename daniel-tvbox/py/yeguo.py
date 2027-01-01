@@ -4,8 +4,8 @@ import json
 import re
 import sys
 from urllib.parse import quote
+from urllib.request import Request, urlopen
 
-import requests
 
 sys.path.append('..')
 try:
@@ -18,12 +18,24 @@ HOST = "https://yeguodj.com"
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6.1 Mobile/15E148 Safari/604.1"
 
 
+def _fetch(url, headers):
+    try:
+        req = Request(url, headers=headers)
+        with urlopen(req, timeout=15) as r:
+            if r.status == 200:
+                return r.read().decode("utf-8", "ignore")
+    except Exception:
+        pass
+    return ""
+
 class Spider(BaseSpider):
     def __init__(self):
         super(Spider, self).__init__()
         self.host = HOST
-        self.session = requests.Session()
         self.headers = {"User-Agent": UA, "Referer": HOST + "/"}
+
+    def getName(self):
+        return "野果短剧"
 
     def init(self, extend=""):
         if isinstance(extend, str) and extend.startswith("http"):
@@ -31,14 +43,7 @@ class Spider(BaseSpider):
         return None
 
     def _get(self, url):
-        try:
-            r = self.session.get(url, headers=self.headers, timeout=15)
-            if r.status_code == 200:
-                r.encoding = "utf-8"
-                return r.text
-        except Exception:
-            pass
-        return ""
+        return _fetch(url, self.headers)
 
     def _nuxt(self, html):
         m = re.search(r'id="__NUXT_DATA__"[^>]*>(.*?)</script>', html or "", re.S)
