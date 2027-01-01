@@ -288,7 +288,7 @@
       "key": "weishitv",
       "name": "威视TV",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/weishitv.py",
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/weishi_tv.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -297,10 +297,10 @@
       "ext": ""
     },
     {
-      "key": "lvmao_yingyuan",
-      "name": "Lvmao影院",
+      "key": "gulu",
+      "name": "咕噜",
       "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/lvmao_yingyuan.py",
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/gulu.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
