@@ -31,6 +31,7 @@ https://raw.githubusercontent.com/meng19871219/my-scripts/main/xiaoyun-sub/sub/<
 | 综合影视 | `py/general.py` | Internet Archive 公版电影按类型分（喜剧/西部/恐怖/科幻/纪录） |
 | 短剧短片 | `py/shortdrama.py` | Internet Archive 短片与早期电视收藏 |
 | 经典动漫 | `py/anime.py` | Internet Archive 动画/卡通收藏 |
+| 综合99 / 短剧14 / 动漫8 | `py/sites/*.py`（121 个） | `tools/gen_sites.py` 生成：类型×年代、收藏×类型组合切分，逐个实测有内容 |
 
 每个 py 都是独立文件（播放器按 URL 单独加载），实现
 `homeContent / categoryContent / searchContent / detailContent / playerContent`，

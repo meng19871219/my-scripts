@@ -38,6 +38,12 @@ SITES = [
     {"key": "anime", "name": "🍟[动漫]经典动漫", "py": "anime.py", "category": "动漫"},
 ]
 
+# 生成站源: 综合99 + 短剧14 + 动漫8 (tools/gen_sites.py 生成 py/sites/*.py)
+_registry = os.path.join(ROOT, "tools", "sites_registry.json")
+if os.path.exists(_registry):
+    with open(_registry, encoding="utf-8") as _f:
+        SITES = SITES + json.load(_f)
+
 
 def get_token():
     token = os.environ.get("XIAOYUN_TOKEN", "").strip()
