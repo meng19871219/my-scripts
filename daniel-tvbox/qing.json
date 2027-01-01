@@ -549,18 +549,6 @@
       "ext": ""
     },
     {
-      "key": "kekeyingshi_hudieban",
-      "name": "可可影视·蝴蝶版",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@f2148c2ac088c0ad243fdccb9e5612fd66c078f5/daniel-tvbox/py/kekeyingshi_hudieban.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
       "key": "pianbayingyuan",
       "name": "片吧影院",
       "type": 3,
@@ -673,18 +661,6 @@
       "name": "4kvms影视",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@f2148c2ac088c0ad243fdccb9e5612fd66c078f5/daniel-tvbox/py/kvms4.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "kekeyingshi",
-      "name": "可可影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@f2148c2ac088c0ad243fdccb9e5612fd66c078f5/daniel-tvbox/py/kekeyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
