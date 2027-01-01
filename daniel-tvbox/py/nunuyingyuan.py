@@ -32,6 +32,31 @@ class Spider(_Base):
         return SITE_NAME
     def init(self, extend=""):
         self.headers = {"User-Agent": UA, "Referer": HOST + "/"}
+    def _readall(self, req, ctx):
+        import urllib.request, http.client
+        last=b""
+        for _ in range(2):
+            try:
+                resp=urllib.request.urlopen(req, timeout=15, context=ctx)
+                chunks=[]
+                while True:
+                    try:
+                        c=resp.read(65536)
+                    except http.client.IncompleteRead as e:
+                        chunks.append(e.partial or b""); break
+                    except Exception:
+                        break
+                    if not c: break
+                    chunks.append(c)
+                    if sum(len(x) for x in chunks)>3000000: break
+                data=b"".join(chunks)
+                if data: return data
+                last=data
+            except http.client.IncompleteRead as e:
+                if e.partial: return e.partial
+            except Exception:
+                pass
+        return last
     def _get(self, url):
         if requests is not None:
             try:
@@ -44,7 +69,7 @@ class Spider(_Base):
             import urllib.request, ssl
             req = urllib.request.Request(url, headers=self.headers)
             ctx = ssl._create_unverified_context()
-            return self._decode(urllib.request.urlopen(req, timeout=12, context=ctx).read().decode("utf-8", "ignore"))
+            return self._decode(self._readall(req, ctx).decode("utf-8", "ignore"))
         except Exception:
             return ""
     def _decode(self, html):

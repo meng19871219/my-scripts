@@ -31,7 +31,7 @@ class Spider(_Base):
             import urllib.request, ssl
             req = urllib.request.Request(url, headers=self.headers)
             ctx = ssl._create_unverified_context()
-            return json.loads(urllib.request.urlopen(req, timeout=15, context=ctx).read().decode("utf-8", "ignore"))
+            return json.loads(self._readall(req, ctx).decode("utf-8", "ignore"))
         except Exception:
             return {}
     def _search(self, key):
