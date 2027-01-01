@@ -261,18 +261,6 @@
   ],
   "sites": [
     {
-      "key": "xiariyingyuan",
-      "name": "夏日影院",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/xiariyingyuan.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
       "key": "kanxiyingshi",
       "name": "看戏影视",
       "type": 3,
@@ -321,18 +309,6 @@
       "ext": ""
     },
     {
-      "key": "uu_yingshi",
-      "name": "Uu影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/uu_yingshi.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
       "key": "1234_yingshi",
       "name": "1234影视",
       "type": 3,
@@ -369,30 +345,6 @@
       "ext": ""
     },
     {
-      "key": "vs_yingyuan",
-      "name": "VS影院",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/vs_yingyuan.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "zip0_yingshi",
-      "name": "ZIP0影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/zip0_yingshi.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
       "key": "yiqiyingshi",
       "name": "一起影视",
       "type": 3,
@@ -405,46 +357,10 @@
       "ext": ""
     },
     {
-      "key": "youku",
-      "name": "优酷",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/youku.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "diduanyingshi",
-      "name": "低端影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/diduanyingshi.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
       "key": "tudaoyingyuan",
       "name": "兔岛影院",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/tudaoyingyuan.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "nongminyingshi",
-      "name": "农民影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/nongminyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -489,46 +405,10 @@
       "ext": ""
     },
     {
-      "key": "didayingshi",
-      "name": "嘀嗒影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/didayingshi.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "duoduoyingshi",
-      "name": "多多影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/duoduoyingshi.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
       "key": "duonaoyingyuan",
       "name": "多瑙影院",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/duonaoyingyuan.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "kaiduanyingshi",
-      "name": "开端影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/kaiduanyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -633,30 +513,6 @@
       "ext": ""
     },
     {
-      "key": "daishuyingshi",
-      "name": "袋鼠影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/daishuyingshi.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "shijueyingyuan",
-      "name": "视觉影院",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/shijueyingyuan.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
       "key": "douhuayingshi",
       "name": "豆花影视",
       "type": 3,
@@ -669,46 +525,10 @@
       "ext": ""
     },
     {
-      "key": "qingniuyingyuan",
-      "name": "青牛影院",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/qingniuyingyuan.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
       "key": "hanjubashi",
       "name": "韩剧巴士",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/hanjubashi.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "fantuanyingshi",
-      "name": "饭团影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/fantuanyingshi.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "fandaziyingshi",
-      "name": "饭搭子影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/fandaziyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -777,34 +597,10 @@
       "ext": ""
     },
     {
-      "key": "hudieyingshi_jiuququangongnengwendingban",
-      "name": "蝴蝶影视·九区全功能稳定版",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/hudieyingshi_jiuqu.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
       "key": "kekeyingshi_hudieban",
       "name": "可可影视·蝴蝶版",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/kekeyingshi_hudieban.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "xinshiyingshi",
-      "name": "心事影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/xinshiyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -861,30 +657,6 @@
       "ext": ""
     },
     {
-      "key": "tx634",
-      "name": "634影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/yingshi634.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 0,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "ptt影院.py",
-      "name": "ptt影院",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/pttyingyuan.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
       "key": "韩剧大大",
       "name": "韩剧大大",
       "type": 3,
@@ -913,42 +685,6 @@
       "name": "枫叶影视9",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/fengyeyingshi9.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "腾讯视频测试.py",
-      "name": "腾讯视频测试",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/tengxunshipin.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "欧乐影院.py",
-      "name": "欧乐影院",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/ouleyingyuan.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "优",
-      "name": "优优影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/youyouyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
