@@ -7,6 +7,7 @@
 """
 import json
 import re
+import time
 import urllib.parse
 import urllib.request
 
@@ -55,19 +56,31 @@ class Spider(BaseSpider):
 
     def _get_json(self, params):
         # Commons 搜索偶尔返回 cirrussearch-too-busy，重试两次
-        for _ in range(3):
+        url = self.API + "?" + urllib.parse.urlencode(params)
+        for attempt in range(4):
             try:
-                url = self.API + "?" + urllib.parse.urlencode(params)
-                resp = self.fetch(url, headers={"User-Agent": self.UA,
-                                                "Accept": "application/json"})
-                text = resp.text if hasattr(resp, "text") else str(resp)
-                data = json.loads(text)
+                data = self._fetch_json(url, {"User-Agent": self.UA,
+                                              "Accept": "application/json"})
                 if isinstance(data, dict) and data.get("error"):
+                    time.sleep(0.8 * (attempt + 1))
                     continue
                 return data
             except Exception:
                 continue
         return {}
+
+    def _fetch_json(self, url, headers):
+        # 蜂蜜/FongMi 新运行时: self.net.json（App 注入，见 chaquo base/spider.py，
+        # 基类没有 fetch）；本地/旧壳子: urllib 兜底
+        net = getattr(self, "net", None)
+        if net is not None:
+            try:
+                return net.json(url, {"headers": headers, "timeout": 20000})
+            except Exception:
+                pass
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8", errors="ignore"))
 
     @staticmethod
     def _clean_title(title):
@@ -196,6 +209,9 @@ class Spider(BaseSpider):
 
     def destroy(self):
         pass
+
+    def proxy(self, params):
+        return [404, "text/plain", ""]
 
     def localProxy(self, param):
         return None

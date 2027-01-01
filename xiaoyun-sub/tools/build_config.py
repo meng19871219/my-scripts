@@ -33,11 +33,6 @@ SITES = [
     {"key": "archive", "name": "🍟[影视]公版影视", "py": "archive.py", "category": "综合"},
     {"key": "nasa", "name": "🍟[影像]NASA影像", "py": "nasa.py", "category": "综合"},
     {"key": "commons", "name": "🍟[视频]开放视频", "py": "commons.py", "category": "综合"},
-    {"key": "config", "name": "🍟 配置中心", "api": "csp_Config", "category": "综合",
-     "changeable": 0, "indexs": 0, "style": {"type": "rect", "ratio": 1.597}},
-    {"key": "local", "name": "🍟 本地视频", "api": "csp_LocalFile", "category": "本地"},
-    {"key": "push_agent", "name": "🍟 手机推送", "api": "csp_Push", "category": "本地",
-     "filterable": 0, "changeable": 0},
 ]
 
 

@@ -61,11 +61,23 @@ class Spider(BaseSpider):
     # ---------- helpers ----------
     def _get_json(self, url):
         try:
-            resp = self.fetch(url, headers={"User-Agent": self.UA, "Accept": "application/json"})
-            text = resp.text if hasattr(resp, "text") else str(resp)
-            return json.loads(text)
+            return self._fetch_json(url, {"User-Agent": self.UA,
+                                          "Accept": "application/json"})
         except Exception:
             return {}
+
+    def _fetch_json(self, url, headers):
+        # 蜂蜜/FongMi 新运行时: self.net.json（App 注入，见 chaquo base/spider.py，
+        # 基类没有 fetch）；本地/旧壳子: urllib 兜底
+        net = getattr(self, "net", None)
+        if net is not None:
+            try:
+                return net.json(url, {"headers": headers, "timeout": 20000})
+            except Exception:
+                pass
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8", errors="ignore"))
 
     def _search_url(self, query, page):
         params = [
@@ -179,6 +191,9 @@ class Spider(BaseSpider):
 
     def destroy(self):
         pass
+
+    def proxy(self, params):
+        return [404, "text/plain", ""]
 
     def localProxy(self, param):
         return None

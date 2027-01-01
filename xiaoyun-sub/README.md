@@ -28,17 +28,19 @@ https://raw.githubusercontent.com/meng19871219/my-scripts/main/xiaoyun-sub/sub/<
 | 公版影视 | `py/archive.py` | Internet Archive 公开 API（公版收藏） |
 | NASA影像 | `py/nasa.py` | images-api.nasa.gov（NASA 公版影像） |
 | 开放视频 | `py/commons.py` | Wikimedia Commons 公开 API（开放授权） |
-| 配置中心 / 本地视频 / 手机推送 | 内置 `csp_` | 播放器内置 |
 
 每个 py 都是独立文件（播放器按 URL 单独加载），实现
 `homeContent / categoryContent / searchContent / detailContent / playerContent`，
-本地没有 `base.spider` 时自动降级用 urllib，方便本地实测。
+网络走蜂蜜/FongMi 新运行时的 `self.net.json`（对照 `meng19871219/TV` 的
+`chaquo/src/main/python/base/spider.py`：基类没有 `fetch`，App 在 init 前注入 `net`）；
+本地/旧壳子没有 `net` 时自动降级用 urllib，方便本地实测。
+配置里不放 `csp_` 站，避免没有 spider jar 时加载失败。
 
 ## 加站 / 改站
 
 1. 在 `py/` 下写新爬虫（照现有三个的骨架改数据源即可）
 2. 在 `tools/build_config.py` 的 `SITES` 注册表加一行
-3. 跑实测：`python3 tests/test_spiders.py`（新站记得加进测试清单）
+3. 跑实测：`python3 tests/test_spiders.py` 和 `python3 tests/test_fongmi_runtime.py`（模拟蜂蜜运行时调用，新站记得加进测试清单）
 4. 重新生成配置：`python3 tools/build_config.py`
 5. 推送到 GitHub，播放器里刷新配置即可，订阅地址不变
 
