@@ -269,7 +269,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "kanxiyingshi",
@@ -280,7 +281,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "weishitv",
@@ -291,7 +293,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "lvmao_yingyuan",
@@ -302,7 +305,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "tmdb_duoxianyingshi",
@@ -313,7 +317,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "uu_yingshi",
@@ -324,29 +329,32 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "1234_yingshi",
       "name": "1234影视",
       "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/1234_yingshi.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/yingshi1234.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "6080_yingshi",
       "name": "6080影视",
       "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/6080_yingshi.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/yingshi6080.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "fofo_yingyuan",
@@ -357,7 +365,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "vs_yingyuan",
@@ -368,7 +377,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "zip0_yingshi",
@@ -379,7 +389,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "yiqiyingshi",
@@ -390,7 +401,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "youku",
@@ -401,7 +413,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "diduanyingshi",
@@ -412,7 +425,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "tudaoyingyuan",
@@ -423,7 +437,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "nongminyingshi",
@@ -434,7 +449,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "chujianyingshi",
@@ -445,7 +461,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "nunuyingyuan",
@@ -456,7 +473,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "liangziziyuan",
@@ -467,7 +485,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "didayingshi",
@@ -478,227 +497,248 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "duoduoyingshi",
       "name": "多多影视",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/duoduoyingshi_v2.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/duoduoyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "duonaoyingyuan",
       "name": "多瑙影院",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/duonaoyingyuan.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/duonaoyingyuan.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "kaiduanyingshi",
       "name": "开端影视",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/kaiduanyingshi.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/kaiduanyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "yingchaoyingshi",
       "name": "影巢影视",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/yingchaoyingshi.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/yingchaoyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "dusheyingshi",
       "name": "毒舌影视",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/dusheyingshi.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/dusheyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "tegouyingshi",
       "name": "特狗影视",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/tegouyingshi.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/tegouyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "dianyingyunji",
       "name": "电影云集",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/dianyingyunji.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/dianyingyunji.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "dianyingtiantangziyuan",
       "name": "电影天堂资源",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/dianyingtiantangziyuan.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/dianyingtiantangziyuan.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "baoyuanyingshi",
       "name": "宝园影视",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/baoyuanyingshi.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/baoyuanyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "yiqikanyingyuan",
       "name": "一起看影院",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/yiqikanyingyuan.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/yiqikanyingyuan.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "diekayingshi",
       "name": "蝶卡影视",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/diekayingshi.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/diekayingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "daishuyingshi",
       "name": "袋鼠影视",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/daishuyingshi.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/daishuyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "shijueyingyuan",
       "name": "视觉影院",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/shijueyingyuan.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/shijueyingyuan.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "douhuayingshi",
       "name": "豆花影视",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/douhuayingshi.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/douhuayingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "qingniuyingyuan",
       "name": "青牛影院",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/qingniuyingyuan_v2.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/qingniuyingyuan.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "hanjubashi",
       "name": "韩剧巴士",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/hanjubashi.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/hanjubashi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "fantuanyingshi",
       "name": "饭团影视",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/fantuanyingshi.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/fantuanyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "fandaziyingshi",
       "name": "饭搭子影视",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/fandaziyingshi_v2.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/fandaziyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "mofayingshi",
       "name": "魔法影视",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/mofayingshi.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/mofayingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "qilinyingshi",
       "name": "麒麟影视",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/qilinyingshi_v2.py",
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/qilinyingshi.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "maitianyingyuan",
@@ -709,7 +749,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "weilaiyingyuan",
@@ -720,7 +761,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "hudieyingshi",
@@ -731,7 +773,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "hudieyingshi_jiuququangongnengwendingban",
@@ -742,7 +785,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "kekeyingshi_hudieban",
@@ -753,7 +797,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "xinshiyingshi",
@@ -764,7 +809,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "fushengyingyuan",
@@ -775,7 +821,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "pianbayingyuan",
@@ -786,7 +833,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "aiguayingshi",
@@ -797,7 +845,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "huaduys",
@@ -808,7 +857,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "tx634",
@@ -819,7 +869,8 @@
       "quickSearch": 1,
       "filterable": 0,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "ptt影院.py",
@@ -830,7 +881,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "韩剧大大",
@@ -841,7 +893,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "冠建影视0.py",
@@ -852,7 +905,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "枫叶影视4.py",
@@ -863,7 +917,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "腾讯视频测试.py",
@@ -874,7 +929,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "欧乐影院.py",
@@ -885,7 +941,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "优",
@@ -896,7 +953,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "IMXVOD影视.py",
@@ -907,7 +965,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "向上影院.py",
@@ -918,7 +977,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "EcoHub影视.py",
@@ -929,7 +989,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "一牛影视.py",
@@ -940,7 +1001,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "dd.py",
@@ -951,7 +1013,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "4kvms影视.py",
@@ -962,7 +1025,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "袋鼠影视2.py",
@@ -973,7 +1037,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "222hhvm",
@@ -984,7 +1049,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "qmvmqqq",
@@ -995,7 +1061,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "欣欣影视.py",
@@ -1006,7 +1073,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "py_界影视",
@@ -1017,7 +1085,8 @@
       "quickSearch": 0,
       "filterable": 0,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "冠建影视.js",
@@ -1049,7 +1118,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "飞牛影视.js",
@@ -1096,7 +1166,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "爱优腾芒b.py",
@@ -1107,7 +1178,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "搜狐视频.py",
@@ -1118,7 +1190,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "凤凰秀.py",
@@ -1129,7 +1202,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "央视综合.js",
@@ -1158,7 +1232,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "duboku",
@@ -1169,7 +1244,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "guazi_app",
@@ -1180,7 +1256,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "meijutiantang",
@@ -1191,7 +1268,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "pingguoshipin",
@@ -1202,7 +1280,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "zhuijudaren",
@@ -1213,7 +1292,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "souju_ai",
@@ -1224,7 +1304,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "kanju_ai",
@@ -1235,7 +1316,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "yingtanwang",
@@ -1246,7 +1328,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "damixingqiu",
@@ -1257,7 +1340,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "腾",
@@ -1268,7 +1352,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "爱",
@@ -1279,7 +1364,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "drpy2_  网飞猫",
@@ -1317,7 +1403,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "懂片帝",
@@ -1328,7 +1415,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "综合",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "hongguoduanju",
@@ -1339,7 +1427,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "短剧",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "wushengduanju",
@@ -1350,7 +1439,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "短剧",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "guoguoduanju",
@@ -1361,7 +1451,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "短剧",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "hongdouduanju",
@@ -1372,7 +1463,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "短剧",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "57_duanju",
@@ -1383,7 +1475,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "短剧",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "duanjuwang",
@@ -1394,7 +1487,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "短剧",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "28_duanju",
@@ -1405,7 +1499,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "短剧",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "wuwuduanju",
@@ -1416,7 +1511,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "短剧",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "kaixinduanju",
@@ -1427,7 +1523,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "短剧",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "duanjudaquan",
@@ -1438,7 +1535,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "短剧",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "duanjubashi",
@@ -1449,7 +1547,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "短剧",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "chengguoduanju",
@@ -1460,7 +1559,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "短剧",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "xifuduanju",
@@ -1471,7 +1571,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "短剧",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "xingyaduanju",
@@ -1482,7 +1583,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "短剧",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "heimaodongman",
@@ -1493,7 +1595,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "动漫",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "hamiguadongman",
@@ -1504,7 +1607,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "动漫",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "gongheguodongman",
@@ -1515,7 +1619,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "动漫",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "爱动漫.js",
@@ -1551,7 +1656,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "动漫",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "Acfun.py",
@@ -1562,7 +1668,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "动漫",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     },
     {
       "key": "西瓜卡通.py",
@@ -1573,7 +1680,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "category": "动漫",
-      "changeable": 1
+      "changeable": 1,
+      "ext": ""
     }
   ],
   "lives": []

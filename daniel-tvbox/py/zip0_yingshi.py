@@ -2,19 +2,24 @@
 # ZIP0影视 - 小晴纯净专线自写源（站方公开发现 API，蜂蜜 FongMi / CatVod Spider）
 import json
 from urllib.parse import quote
+import sys
+sys.path.append('..')
 try:
     from base.spider import Spider as _Base
 except Exception:
     _Base = object
-try:
-    import requests
-except Exception:
-    requests = None
+requests = None  # stdlib only: Chaquo 环境不依赖 requests
 HOST = "https://zip0.com"
 UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
 CATS = [("movie", "电影"), ("tv", "电视剧"), ("variety", "综艺"), ("short", "短剧"), ("documentary", "纪录片")]
 
 class Spider(_Base):
+    def __init__(self):
+        self.headers = {"User-Agent": UA}
+        if "HOST" in globals():
+            self.headers["Referer"] = HOST + "/"
+    def getDependence(self):
+        return ""
     def getName(self):
         return "ZIP0影视"
     def init(self, extend=""):

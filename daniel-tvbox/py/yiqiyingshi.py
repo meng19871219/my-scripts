@@ -2,14 +2,13 @@
 # 一起影视 - 小晴纯净专线自写源（蜂蜜 FongMi / CatVod Spider 接口）
 import re, json, base64
 from urllib.parse import urljoin, quote, unquote
+import sys
+sys.path.append('..')
 try:
     from base.spider import Spider as _Base
 except Exception:
     _Base = object
-try:
-    import requests
-except Exception:
-    requests = None
+requests = None  # stdlib only: Chaquo 环境不依赖 requests
 
 HOST = "https://www.yiqiys.com"
 SITE_NAME = "一起影视"
@@ -23,6 +22,12 @@ BAD_CAT = ("伦理", "理论", "福利", "成人")
 UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
 
 class Spider(_Base):
+    def __init__(self):
+        self.headers = {"User-Agent": UA}
+        if "HOST" in globals():
+            self.headers["Referer"] = HOST + "/"
+    def getDependence(self):
+        return ""
     def getName(self):
         return SITE_NAME
     def init(self, extend=""):

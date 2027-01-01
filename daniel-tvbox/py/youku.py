@@ -2,18 +2,23 @@
 # 优酷 - 小晴纯净专线自写源（官方站搜索页抓取，蜂蜜 FongMi / CatVod Spider）
 import re
 from urllib.parse import quote, urljoin
+import sys
+sys.path.append('..')
 try:
     from base.spider import Spider as _Base
 except Exception:
     _Base = object
-try:
-    import requests
-except Exception:
-    requests = None
+requests = None  # stdlib only: Chaquo 环境不依赖 requests
 HOST = "https://www.youku.com"
 UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
 
 class Spider(_Base):
+    def __init__(self):
+        self.headers = {"User-Agent": UA}
+        if "HOST" in globals():
+            self.headers["Referer"] = HOST + "/"
+    def getDependence(self):
+        return ""
     def getName(self):
         return "优酷"
     def init(self, extend=""):

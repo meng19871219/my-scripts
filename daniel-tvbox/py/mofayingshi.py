@@ -1,0 +1,80 @@
+# -*- coding: utf-8 -*-
+# 魔法影视 - 小晴纯净专线自写源（MacCMS 采集接口，蜂蜜 FongMi / CatVod Spider）
+import json
+from urllib.parse import quote
+import sys
+sys.path.append('..')
+try:
+    from base.spider import Spider as _Base
+except Exception:
+    _Base = object
+requests = None  # stdlib only: Chaquo 环境不依赖 requests
+
+API = "https://api.wsyzy.net/api.php/provide/vod/"
+SITE_NAME = "魔法影视"
+UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+
+class Spider(_Base):
+    def __init__(self):
+        self.headers = {"User-Agent": UA}
+        if "HOST" in globals():
+            self.headers["Referer"] = HOST + "/"
+    def getDependence(self):
+        return ""
+    def getName(self):
+        return SITE_NAME
+    def init(self, extend=""):
+        self.headers = {"User-Agent": UA}
+    def _api(self, params):
+        url = API + "?" + params
+        try:
+            if requests is not None:
+                return requests.get(url, headers=self.headers, timeout=15, verify=False).json()
+            import urllib.request, ssl
+            req = urllib.request.Request(url, headers=self.headers)
+            ctx = ssl._create_unverified_context()
+            return json.loads(urllib.request.urlopen(req, timeout=15, context=ctx).read().decode("utf-8", "ignore"))
+        except Exception:
+            return {}
+    def _item(self, v):
+        return {"vod_id": str(v.get("vod_id", "")), "vod_name": v.get("vod_name", ""),
+                 "vod_pic": v.get("vod_pic", ""), "vod_remarks": v.get("vod_remarks", "")}
+    def homeContent(self, filter):
+        data = self._api("ac=list")
+        bad = ("伦理", "三级", "两性", "写真", "擦边", "福利", "成人")
+        cats = [{"type_id": str(c.get("type_id")), "type_name": c.get("type_name", "")}
+                for c in data.get("class", []) if c.get("type_name") and not any(b in c.get("type_name", "") for b in bad)]
+        lst = [self._item(v) for v in data.get("list", [])]
+        return {"class": cats, "list": lst}
+    def homeVideoContent(self):
+        return {"list": [self._item(v) for v in self._api("ac=list").get("list", [])]}
+    def categoryContent(self, tid, pg, filter, extend):
+        data = self._api("ac=detail&t=%s&pg=%s" % (tid, pg))
+        lst = [self._item(v) for v in data.get("list", [])]
+        return {"list": lst, "page": int(pg), "pagecount": int(data.get("pagecount", pg)),
+                 "limit": len(lst), "total": int(data.get("total", len(lst)))}
+    def searchContent(self, key, quick, pg="1"):
+        data = self._api("ac=detail&wd=%s&pg=%s" % (quote(key), pg))
+        lst = [self._item(v) for v in data.get("list", [])]
+        return {"list": lst, "page": int(pg), "pagecount": int(data.get("pagecount", pg)),
+                 "limit": len(lst), "total": int(data.get("total", len(lst)))}
+    def detailContent(self, ids):
+        data = self._api("ac=detail&ids=%s" % ids[0])
+        out = []
+        for v in data.get("list", []):
+            item = self._item(v)
+            item.update({"vod_year": v.get("vod_year", ""), "vod_area": v.get("vod_area", ""),
+                          "vod_actor": v.get("vod_actor", ""), "vod_director": v.get("vod_director", ""),
+                          "vod_content": v.get("vod_content", ""),
+                          "vod_play_from": v.get("vod_play_from", ""),
+                          "vod_play_url": v.get("vod_play_url", "")})
+            out.append(item)
+        return {"list": out}
+    def playerContent(self, flag, id, vipFlags):
+        if id.startswith("http"):
+            return {"parse": 0, "url": id, "header": {"User-Agent": UA}}
+        return {"parse": 1, "url": id, "header": {"User-Agent": UA}}
+    def localProxy(self, param):
+        return None
+    def destroy(self):
+        pass

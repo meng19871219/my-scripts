@@ -2,20 +2,25 @@
 # 量子资源 - 小晴纯净专线自写源（MacCMS 采集接口，蜂蜜 FongMi / CatVod Spider）
 import json
 from urllib.parse import quote
+import sys
+sys.path.append('..')
 try:
     from base.spider import Spider as _Base
 except Exception:
     _Base = object
-try:
-    import requests
-except Exception:
-    requests = None
+requests = None  # stdlib only: Chaquo 环境不依赖 requests
 
 API = "https://cj.lziapi.com/api.php/provide/vod/"
 SITE_NAME = "量子资源"
 UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
 
 class Spider(_Base):
+    def __init__(self):
+        self.headers = {"User-Agent": UA}
+        if "HOST" in globals():
+            self.headers["Referer"] = HOST + "/"
+    def getDependence(self):
+        return ""
     def getName(self):
         return SITE_NAME
     def init(self, extend=""):
