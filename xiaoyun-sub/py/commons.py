@@ -194,5 +194,8 @@ class Spider(BaseSpider):
         return {"parse": 0, "playUrl": "", "url": id,
                 "header": {"User-Agent": self.UA}}
 
+    def destroy(self):
+        pass
+
     def localProxy(self, param):
         return None
