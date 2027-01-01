@@ -67,7 +67,7 @@ class Spider(_Base):
                  "vod_pic": v.get("vod_pic", ""), "vod_remarks": v.get("vod_remarks", "")}
     def homeContent(self, filter):
         data = self._api("ac=list")
-        bad = ("伦理", "三级", "两性", "写真", "擦边", "福利", "成人")
+        bad = ("伦理","论理","理论","里番","擦边","三级","两性","写真","福利","成人","热舞")
         cats = [{"type_id": str(c.get("type_id")), "type_name": c.get("type_name", "")}
                 for c in data.get("class", []) if c.get("type_name") and not any(b in c.get("type_name", "") for b in bad)]
         lst = [self._item(v) for v in data.get("list", [])]

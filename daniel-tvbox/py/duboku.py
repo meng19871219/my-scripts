@@ -84,7 +84,7 @@ class Spider(_Base):
             full = urljoin(HOST + "/", href)
             tm = re.search(r'title=["\']([^"\']+)["\']', attrs) or re.search(r'alt=["\']([^"\']+)["\']', inner)
             title = tm.group(1).strip() if tm else re.sub(r"<[^>]+>", "", inner).strip()
-            pm = re.search(r'(?:data-original|data-src|src)=["\']([^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']', inner, re.I)
+            pm = re.search(r'(?:data-original|data-src|src)=["\']([^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']', attrs + inner, re.I)
             pic = urljoin(HOST + "/", pm.group(1)) if pm and "data:image" not in pm.group(1) else ""
             if full in seen:
                 old = items[seen[full]]
@@ -92,7 +92,7 @@ class Spider(_Base):
                 if pic and not old["vod_pic"]: old["vod_pic"] = pic
                 continue
             seen[full] = len(items)
-            items.append({"vod_id": full, "vod_name": title or "未知", "vod_pic": pic, "vod_remarks": ""})
+            items.append({"vod_id": full, "vod_name": " ".join((title or "未知").split()), "vod_pic": pic.replace("&amp;","&"), "vod_remarks": ""})
         return [i for i in items if i["vod_name"] not in ("", "未知") or i["vod_pic"]]
     def homeContent(self, filter):
         lst = self._cards(self._get(HOST + "/"))[:30]

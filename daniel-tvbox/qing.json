@@ -297,18 +297,6 @@
       "ext": ""
     },
     {
-      "key": "6080_yingshi",
-      "name": "6080影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@f2148c2ac088c0ad243fdccb9e5612fd66c078f5/daniel-tvbox/py/yingshi6080.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
       "key": "fofo_yingyuan",
       "name": "FoFo影院",
       "type": 3,
@@ -325,18 +313,6 @@
       "name": "一起影视",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@f2148c2ac088c0ad243fdccb9e5612fd66c078f5/daniel-tvbox/py/yiqiyingshi.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "tudaoyingyuan",
-      "name": "兔岛影院",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@f2148c2ac088c0ad243fdccb9e5612fd66c078f5/daniel-tvbox/py/tudaoyingyuan.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -537,18 +513,6 @@
       "ext": ""
     },
     {
-      "key": "weilaiyingyuan",
-      "name": "未来影院",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@f2148c2ac088c0ad243fdccb9e5612fd66c078f5/daniel-tvbox/py/weilaiyingyuan.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
       "key": "pianbayingyuan",
       "name": "片吧影院",
       "type": 3,
@@ -573,18 +537,6 @@
       "ext": ""
     },
     {
-      "key": "冠建影视0.py",
-      "name": "冠建影视0",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@f2148c2ac088c0ad243fdccb9e5612fd66c078f5/daniel-tvbox/py/guanjianyingshi0.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
       "key": "枫叶影视4.py",
       "name": "枫叶影视9",
       "type": 3,
@@ -601,18 +553,6 @@
       "name": "IMXVOD影视",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@f2148c2ac088c0ad243fdccb9e5612fd66c078f5/daniel-tvbox/py/imxvodyingshi.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "向上影院.py",
-      "name": "向上影院",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@f2148c2ac088c0ad243fdccb9e5612fd66c078f5/daniel-tvbox/py/xiangshangyingyuan.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,

@@ -18,7 +18,7 @@ PLAY_RE = r"/vodplay/"
 CAT_TMPLS = ['/vodshow/id/{tid}/page/{pg}.html', '/vodtype/{tid}.html']
 SEARCH_TMPL = "/vod/search.html?wd={key}"
 FALLBACK_CATS = [('1', '电影'), ('2', '电视剧'), ('3', '综艺'), ('4', '动漫')]
-BAD_CAT = ("伦理", "理论", "福利", "成人")
+BAD_CAT = ("伦理","论理","理论","里番","擦边","三级","两性","写真","福利","成人","热舞")
 UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
 
 class Spider(_Base):
@@ -100,7 +100,7 @@ class Spider(_Base):
             if title in ("立即播放", "正片"):
                 title = ""
             pic = ""
-            pm = re.search(r'(?:data-original|data-src|src)=["\']([^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']', inner, re.I)
+            pm = re.search(r'(?:data-original|data-src|src)=["\']([^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']', attrs + inner, re.I)
             if pm:
                 pic = urljoin(HOST + "/", pm.group(1))
             if full in seen:
@@ -111,7 +111,7 @@ class Spider(_Base):
                     old["vod_pic"] = pic
                 continue
             seen[full] = len(items)
-            items.append({"vod_id": full, "vod_name": title or "未知", "vod_pic": pic, "vod_remarks": ""})
+            items.append({"vod_id": full, "vod_name": " ".join((title or "未知").split()), "vod_pic": pic.replace("&amp;","&"), "vod_remarks": ""})
         return [i for i in items if i["vod_name"] not in ("", "未知") or i["vod_pic"]]
     def _cats(self, html):
         cats, seen = [], set()

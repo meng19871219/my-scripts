@@ -66,7 +66,7 @@ class Spider(_Base):
             full = urljoin(HOST + "/", href)
             tm = re.search(r'title=["\']([^"\']+)["\']', attrs) or re.search(r'alt=["\']([^"\']+)["\']', inner)
             title = tm.group(1).strip() if tm else re.sub(r"<[^>]+>", "", inner).strip()
-            pm = re.search(r'(?:data-original|data-src|src)=["\']([^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']', inner, re.I)
+            pm = re.search(r'(?:data-original|data-src|src)=["\']([^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']', attrs + inner, re.I)
             pic = urljoin(HOST + "/", pm.group(1)) if pm else ""
             if full in seen:
                 old = items[seen[full]]
