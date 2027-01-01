@@ -5,8 +5,10 @@
 适配: 蜂蜜 FongMi / 映匣 Yingxia / TVBox Python 源
 写法手册: docs/PY_WRITING.md
 """
+import html
 import json
 import re
+import time
 import urllib.parse
 import urllib.request
 
@@ -34,6 +36,12 @@ def _log(*args):
 UA = ("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 "
       "Chrome/120.0.0.0 Mobile Safari/537.36")
 HOST = "https://example.com"  # TODO 数据源
+
+# 多线路 embed 站才需要下面三张表 (见 docs/PY_WRITING.md 多线路一节)
+BAD = ("doubleclick", "exoclick", "trafficjunky", "placeholder",
+       "blank.", "loading", "advert", "banner", "casino", "betting")
+ORDER = ()    # TODO 线路域名优先级, 按真机实测排
+LABELS = {}   # TODO 域名 -> 线路显示名
 
 
 class Spider(_BaseSpider):
@@ -191,7 +199,95 @@ class Spider(_BaseSpider):
     def searchContentPage(self, key, quick, pg):
         return self.searchContent(key, quick, pg)
 
+    # ---------- 多线路 embed 解析 (普通站可删) ----------
+    def _kind(self, url):
+        for k in ORDER:
+            if k in url:
+                return k
+        return "other"
+
+    def _embeds(self, text):
+        out = []
+        for u in re.findall(r"""s2\.src\s*=\s*["']([^"']+)["']""", text or ""):
+            u = html.unescape(u)
+            if u not in out and not any(x in u.lower() for x in BAD) \
+                    and not u.rstrip("/").endswith(("/e", "/embed")):
+                out.append(u)
+        if not out:
+            for u in re.findall(
+                    r'(?:src|data-src)=["\'](https?://[^"\']+'
+                    r'(?:embed|player|stream)[^"\']*)["\']', text or "", re.I):
+                u = html.unescape(u)
+                if u not in out and not any(x in u.lower() for x in BAD) \
+                        and not u.rstrip("/").endswith(("/e", "/embed")):
+                    out.append(u)
+        out.sort(key=lambda u: ORDER.index(self._kind(u))
+                 if self._kind(u) in ORDER else 99)
+        return out[:6]
+
+    def _unpack(self, text):
+        """解 eval(function(p,a,c,k,e,d)...) 打包 JS。"""
+        m = re.search(
+            r"eval\(function\(p,a,c,k,e,d\)\{while\(c--\)if\(k\[c\]\)"
+            r"p=p\.replace\(new RegExp\('\\\\b'\+c\.toString\(a\)\+'\\\\b','g'\),k\[c\]\);"
+            r"return p\}\('(.*)',(\d+),(\d+),'([^']*)'\.split\('\|'\)",
+            text or "", re.S)
+        if not m:
+            return text or ""
+        p_, a, c, k = m.group(1), int(m.group(2)), int(m.group(3)), \
+            m.group(4).split("|")
+        digits = ("0123456789abcdefghijklmnopqrstuvwxyz"
+                  "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+
+        def enc(n):
+            return digits[n] if n < a else enc(n // a) + digits[n % a]
+
+        for i in range(c - 1, -1, -1):
+            if i < len(k) and k[i]:
+                p_ = re.sub(r"\b" + re.escape(enc(i)) + r"\b",
+                            k[i].replace("\\", "\\\\"), p_)
+        return p_
+
+    def _resolve(self, url):
+        """通用 embed 解析: 取页 -> unpack -> 抠 m3u8/mp4。"""
+        body = self._http_get(url)
+        if len(body) < 500:
+            return None
+        for mu in re.findall(r'https?://[^"\']+\.(?:m3u8|mp4)[^"\']*',
+                             self._unpack(body) + "\n" + body):
+            if not any(x in mu.lower() for x in BAD) \
+                    and "test-videos" not in mu:
+                origin = re.match(r"https?://[^/]+", url)
+                return {"parse": 0, "playUrl": "", "url": mu,
+                        "header": {**self._headers(),
+                                   "Referer": (origin.group(0) + "/")
+                                   if origin else url}}
+        return None
+
+    def _dispatch(self, url):
+        # TODO 按域名分发到各播放器专用解析, 未知走通用 _resolve
+        return self._resolve(url)
+
     def playerContent(self, flag, id, vipFlags=None):
-        # 直链 parse:0; 需要解析/嗅探时 parse:1 并把 url 换成解析站地址
-        return {"parse": 0, "playUrl": "", "url": id,
+        url = str(id or "")
+        if "$" in url:
+            url = url.split("$", 1)[-1]
+        if url.startswith("sniff:"):
+            return {"parse": 1, "playUrl": "", "url": url[len("sniff:"):],
+                    "header": self._headers()}
+        if re.search(r"\.(m3u8|mp4)(\?|$)", url, re.I):
+            return {"parse": 0, "playUrl": "", "url": url,
+                    "header": self._headers()}
+        cache = getattr(self, "play_cache", None)
+        if cache is None:
+            cache = self.play_cache = {}
+        hit = cache.get(url)
+        if hit and time.time() - hit[0] < 120:
+            return hit[1]
+        got = self._dispatch(url)
+        if got:
+            cache[url] = (time.time(), got)
+            return got
+        # 解析全失败: 交壳子 WebView 嗅探
+        return {"parse": 1, "playUrl": "", "url": url,
                 "header": self._headers()}
