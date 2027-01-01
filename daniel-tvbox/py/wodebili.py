@@ -95,6 +95,10 @@ class Spider(_Base):
     def playerContent(self, flag, id, vipFlags):
         bvid, _, cid = str(id).partition("_")
         return {"parse": 1, "url": f"https://www.bilibili.com/video/{bvid}", "header": {"Referer": "https://www.bilibili.com/", "User-Agent": UA}}
+    def isVideoFormat(self, url):
+        return any(x in url for x in (".m3u8", ".mp4", ".mkv", ".flv"))
+    def manualVideoCheck(self):
+        return False
     def localProxy(self, param):
         return None
     def destroy(self):

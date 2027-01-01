@@ -501,18 +501,6 @@
       "ext": ""
     },
     {
-      "key": "hanjubashi",
-      "name": "韩剧巴士",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/hanjubashi.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
       "key": "mofayingshi",
       "name": "魔法影视",
       "type": 3,
@@ -589,18 +577,6 @@
       "name": "爱瓜影视",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/aiguayingshi.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "韩剧大大",
-      "name": "韩剧大大",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/hanjudada.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -769,18 +745,6 @@
       "name": "人人ttt",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/renrenttt.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "category": "综合",
-      "changeable": 1,
-      "ext": ""
-    },
-    {
-      "key": "hanjuwangya",
-      "name": "韩剧网雅",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/hanjuwangya.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,

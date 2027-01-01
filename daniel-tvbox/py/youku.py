@@ -95,6 +95,10 @@ class Spider(_Base):
                           "vod_play_from": "线路1", "vod_play_url": "播放$" + url}]}
     def playerContent(self, flag, id, vipFlags):
         return {"parse": 1, "url": id, "header": {"Referer": HOST + "/", "User-Agent": UA}}
+    def isVideoFormat(self, url):
+        return any(x in url for x in (".m3u8", ".mp4", ".mkv", ".flv"))
+    def manualVideoCheck(self):
+        return False
     def localProxy(self, param):
         return None
     def destroy(self):

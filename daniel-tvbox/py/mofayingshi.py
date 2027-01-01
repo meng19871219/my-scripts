@@ -103,6 +103,10 @@ class Spider(_Base):
         if id.startswith("http"):
             return {"parse": 0, "url": id, "header": {"User-Agent": UA}}
         return {"parse": 1, "url": id, "header": {"User-Agent": UA}}
+    def isVideoFormat(self, url):
+        return any(x in url for x in (".m3u8", ".mp4", ".mkv", ".flv"))
+    def manualVideoCheck(self):
+        return False
     def localProxy(self, param):
         return None
     def destroy(self):
