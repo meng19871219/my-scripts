@@ -41,7 +41,8 @@ class Spider(_Base):
                     chunks.append(c)
                     if sum(len(x) for x in chunks)>3000000: break
                 data=b"".join(chunks)
-                if data: return data
+                if len(data)>2000: return data
+                last=data if len(data)>len(last) else last
                 last=data
             except http.client.IncompleteRead as e:
                 if e.partial: return e.partial
@@ -72,10 +73,15 @@ class Spider(_Base):
             items.append({"vod_id": url, "vod_name": (m.group(2) or "优酷视频").strip(), "vod_pic": "", "vod_remarks": ""})
         return items
     def homeContent(self, filter):
+        self._home_list = {"class": [{"type_id": "电影", "type_name": "电影"}, {"type_id": "电视剧", "type_name": "电视剧"},
+                          {"type_id": "综艺", "type_name": "综艺"}, {"type_id": "动漫", "type_name": "动漫"}],
+                "list": self.searchContent("电影", False)["list"][:30]}.get("list", [])
         return {"class": [{"type_id": "电影", "type_name": "电影"}, {"type_id": "电视剧", "type_name": "电视剧"},
                           {"type_id": "综艺", "type_name": "综艺"}, {"type_id": "动漫", "type_name": "动漫"}],
                 "list": self.searchContent("电影", False)["list"][:30]}
     def homeVideoContent(self):
+        if getattr(self, "_home_list", None):
+            return {"list": self._home_list}
         return {"list": self.searchContent("电影", False)["list"][:30]}
     def categoryContent(self, tid, pg, filter, extend):
         return self.searchContent(tid, False, pg)

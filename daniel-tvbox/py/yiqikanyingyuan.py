@@ -50,7 +50,8 @@ class Spider(_Base):
                     chunks.append(c)
                     if sum(len(x) for x in chunks)>3000000: break
                 data=b"".join(chunks)
-                if data: return data
+                if len(data)>2000: return data
+                last=data if len(data)>len(last) else last
                 last=data
             except http.client.IncompleteRead as e:
                 if e.partial: return e.partial
@@ -126,8 +127,11 @@ class Spider(_Base):
         return cats or [{"type_id": k, "type_name": v} for k, v in FALLBACK_CATS]
     def homeContent(self, filter):
         html = self._get(HOST + "/")
+        self._home_list = {"class": self._cats(html), "list": self._cards(html)[:30]}.get("list", [])
         return {"class": self._cats(html), "list": self._cards(html)[:30]}
     def homeVideoContent(self):
+        if getattr(self, "_home_list", None):
+            return {"list": self._home_list}
         return {"list": self._cards(self._get(HOST + "/"))[:30]}
     def categoryContent(self, tid, pg, filter, extend):
         for tmpl in CAT_TMPLS:

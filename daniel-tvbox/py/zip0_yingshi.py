@@ -45,8 +45,11 @@ class Spider(_Base):
                         "vod_remarks": str(v.get("year", ""))})
         return out
     def homeContent(self, filter):
+        self._home_list = {"class": [{"type_id": k, "type_name": v} for k, v in CATS], "list": self._search("电影")[:30]}.get("list", [])
         return {"class": [{"type_id": k, "type_name": v} for k, v in CATS], "list": self._search("电影")[:30]}
     def homeVideoContent(self):
+        if getattr(self, "_home_list", None):
+            return {"list": self._home_list}
         return {"list": self._search("电影")[:30]}
     def categoryContent(self, tid, pg, filter, extend):
         name = dict(CATS).get(tid, tid)
