@@ -1,0 +1,637 @@
+{
+  "notice": "小晴纯净专线 · 蜂蜜TV版 · 精选34站",
+  "spider": "",
+  "wallpaper": "https://tv.nxog.top/m/t/",
+  "logo": "",
+  "rules": [
+    {
+      "name": "磁力广告",
+      "hosts": [
+        "magnet"
+      ],
+      "regex": [
+        "(棋牌|博彩|娱乐城|澳门|威尼斯人)"
+      ]
+    },
+    {
+      "name": "嗅探直链",
+      "hosts": [
+        "*"
+      ],
+      "regex": [
+        "https?://[^\\s\"']+\\.(m3u8|mp4)(\\?[^\\s\"']*)?"
+      ]
+    }
+  ],
+  "doh": [
+    {
+      "name": "阿里",
+      "url": "https://dns.alidns.com/dns-query",
+      "ips": [
+        "223.5.5.5",
+        "223.6.6.6"
+      ]
+    },
+    {
+      "name": "腾讯",
+      "url": "https://doh.pub/dns-query",
+      "ips": [
+        "119.29.29.29"
+      ]
+    },
+    {
+      "name": "Google",
+      "url": "https://dns.google/dns-query",
+      "ips": [
+        "8.8.4.4",
+        "8.8.8.8"
+      ]
+    }
+  ],
+  "flags": [
+    "qq",
+    "腾讯",
+    "youku",
+    "优酷",
+    "iqiyi",
+    "爱奇艺",
+    "mgtv",
+    "芒果",
+    "bilibili",
+    "哔哩",
+    "sohu",
+    "搜狐",
+    "pptv",
+    "le",
+    "乐视"
+  ],
+  "ijk": [
+    {
+      "group": "软解码",
+      "options": [
+        {
+          "category": 4,
+          "name": "opensles",
+          "value": "0"
+        },
+        {
+          "category": 4,
+          "name": "overlay-format",
+          "value": "842225234"
+        },
+        {
+          "category": 4,
+          "name": "framedrop",
+          "value": "1"
+        },
+        {
+          "category": 4,
+          "name": "soundtouch",
+          "value": "1"
+        },
+        {
+          "category": 1,
+          "name": "http-detect-range-support",
+          "value": "0"
+        },
+        {
+          "category": 1,
+          "name": "fflags",
+          "value": "fastseek"
+        },
+        {
+          "category": 2,
+          "name": "skip_loop_filter",
+          "value": "48"
+        },
+        {
+          "category": 4,
+          "name": "reconnect",
+          "value": "1"
+        },
+        {
+          "category": 1,
+          "name": "enable-accurate-seek",
+          "value": "0"
+        },
+        {
+          "category": 4,
+          "name": "mediacodec",
+          "value": "0"
+        },
+        {
+          "category": 4,
+          "name": "mediacodec-auto-rotate",
+          "value": "0"
+        },
+        {
+          "category": 4,
+          "name": "mediacodec-handle-resolution-change",
+          "value": "0"
+        },
+        {
+          "category": 4,
+          "name": "mediacodec-hevc",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "group": "硬解码",
+      "options": [
+        {
+          "category": 4,
+          "name": "opensles",
+          "value": "0"
+        },
+        {
+          "category": 4,
+          "name": "overlay-format",
+          "value": "842225234"
+        },
+        {
+          "category": 4,
+          "name": "framedrop",
+          "value": "1"
+        },
+        {
+          "category": 4,
+          "name": "soundtouch",
+          "value": "1"
+        },
+        {
+          "category": 1,
+          "name": "http-detect-range-support",
+          "value": "0"
+        },
+        {
+          "category": 1,
+          "name": "fflags",
+          "value": "fastseek"
+        },
+        {
+          "category": 2,
+          "name": "skip_loop_filter",
+          "value": "48"
+        },
+        {
+          "category": 4,
+          "name": "reconnect",
+          "value": "1"
+        },
+        {
+          "category": 1,
+          "name": "enable-accurate-seek",
+          "value": "0"
+        },
+        {
+          "category": 4,
+          "name": "mediacodec",
+          "value": "1"
+        },
+        {
+          "category": 4,
+          "name": "mediacodec-auto-rotate",
+          "value": "1"
+        },
+        {
+          "category": 4,
+          "name": "mediacodec-handle-resolution-change",
+          "value": "1"
+        },
+        {
+          "category": 4,
+          "name": "mediacodec-hevc",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "ads": [
+    "mozai.4gtv.tv",
+    "pv.vipwm.cc",
+    "ad.12306.cn"
+  ],
+  "parses": [
+    {
+      "name": "分享者解析①",
+      "type": 1,
+      "url": "https://test1.12321app.com/daoliansiquanjia.php?url="
+    },
+    {
+      "name": "分享者解析2",
+      "type": 1,
+      "url": "http://mg.itufm.top/mg.php?url=",
+      "ext": {
+        "header": {
+          "User-Agent": "okhttp/4.9.1"
+        }
+      }
+    },
+    {
+      "name": "自动解析",
+      "type": 2,
+      "url": "Parallel"
+    },
+    {
+      "name": "官方·PlayerJY",
+      "type": 0,
+      "url": "https://jx.playerjy.com/?url="
+    },
+    {
+      "name": "官方·2s0",
+      "type": 0,
+      "url": "https://jx.2s0.cn/?url="
+    },
+    {
+      "name": "官方·达嘎",
+      "type": 0,
+      "url": "https://www.daga.cc/vip1/?url="
+    },
+    {
+      "name": "官方·虾米CC",
+      "type": 0,
+      "url": "https://jx.xmflv.cc/?url="
+    },
+    {
+      "name": "官方·KPTV",
+      "type": 0,
+      "url": "https://jx.kptv.us/?url="
+    }
+  ],
+  "sites": [
+    {
+      "key": "xiariyingyuan",
+      "name": "夏日影院",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/xiariyingyuan.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "综合影视",
+      "changeable": 1
+    },
+    {
+      "key": "kanxiyingshi",
+      "name": "看戏影视",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/kanxiyingshi.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "综合影视",
+      "changeable": 1
+    },
+    {
+      "key": "uu_yingshi",
+      "name": "Uu影视",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/uu_yingshi.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "综合影视",
+      "changeable": 1
+    },
+    {
+      "key": "diduanyingshi",
+      "name": "低端影视",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/diduanyingshi.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "综合影视",
+      "changeable": 1
+    },
+    {
+      "key": "fantuanyingshi",
+      "name": "饭团影视",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/fantuanyingshi.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "综合影视",
+      "changeable": 1
+    },
+    {
+      "key": "nunuyingyuan",
+      "name": "努努影院",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/nunuyingyuan.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "综合影视",
+      "changeable": 1
+    },
+    {
+      "key": "hanjubashi",
+      "name": "韩剧巴士",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/hanjubashi.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "综合影视",
+      "changeable": 1
+    },
+    {
+      "key": "dianyingtiantangziyuan",
+      "name": "电影天堂资源",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/dianyingtiantangziyuan.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "综合影视",
+      "changeable": 1
+    },
+    {
+      "key": "hongguoduanju",
+      "name": "红果短剧",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/hongguoduanju.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "短剧",
+      "changeable": 1
+    },
+    {
+      "key": "wushengduanju",
+      "name": "悟圣短剧",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/wushengduanju.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "短剧",
+      "changeable": 1
+    },
+    {
+      "key": "guoguoduanju",
+      "name": "果果短剧",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/guoguoduanju.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "短剧",
+      "changeable": 1
+    },
+    {
+      "key": "57_duanju",
+      "name": "57短剧",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/57_duanju.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "短剧",
+      "changeable": 1
+    },
+    {
+      "key": "duanjubashi",
+      "name": "短剧巴士",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/duanjubashi.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "短剧",
+      "changeable": 1
+    },
+    {
+      "key": "xingyaduanju",
+      "name": "星芽短剧",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/xingyaduanju.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "短剧",
+      "changeable": 1
+    },
+    {
+      "key": "heimaodongman",
+      "name": "黑猫动漫",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/heimaodongman.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "动漫",
+      "changeable": 1
+    },
+    {
+      "key": "hamiguadongman",
+      "name": "哈密瓜动漫",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/hamiguadongman.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "动漫",
+      "changeable": 1
+    },
+    {
+      "key": "gongheguodongman",
+      "name": "共和国动漫",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/gongheguodongman.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "动漫",
+      "changeable": 1
+    },
+    {
+      "key": "爱动漫.js",
+      "name": "爱动漫",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/ziyong/js/drpy2.min.js",
+      "ext": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/ziyong/js/%E7%88%B1%E5%8A%A8%E6%BC%AB.js",
+      "changeable": 0,
+      "category": "动漫"
+    },
+    {
+      "key": "ximalaya",
+      "name": "ximalaya",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/ximalaya.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "音乐听书",
+      "changeable": 1
+    },
+    {
+      "key": "qianqianyinyue",
+      "name": "千千音乐",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/qianqianyinyue.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "音乐听书",
+      "changeable": 1
+    },
+    {
+      "key": "aitingyinyue",
+      "name": "爱听音乐",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/aitingyinyue.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "音乐听书",
+      "changeable": 1
+    },
+    {
+      "key": "275_tingshu",
+      "name": "275听书",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/275_tingshu.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "音乐听书",
+      "changeable": 1
+    },
+    {
+      "key": "tingyoutingshu",
+      "name": "听友听书",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/tingyoutingshu.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "音乐听书",
+      "changeable": 1
+    },
+    {
+      "key": "bilizhibo",
+      "name": "哔哩直播",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/bilizhibo.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "直播",
+      "changeable": 1
+    },
+    {
+      "key": "douyinzhibo",
+      "name": "抖音直播",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/douyinzhibo.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "直播",
+      "changeable": 1
+    },
+    {
+      "key": "dianshizhiboyuan",
+      "name": "电视直播源",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/dianshizhiboyuan.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "直播",
+      "changeable": 1
+    },
+    {
+      "key": "youtube_zhibo",
+      "name": "YouTube直播",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/py/youtube_zhibo.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "直播",
+      "changeable": 1
+    },
+    {
+      "key": "斗鱼直播.js",
+      "name": "斗鱼直播",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/ziyong/js/drpy2.min.js",
+      "ext": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/ziyong/js/%E6%96%97%E9%B1%BC%E7%9B%B4%E6%92%AD.js",
+      "changeable": 0,
+      "category": "直播"
+    },
+    {
+      "key": "儿歌乐园.py",
+      "name": "儿歌乐园",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/ziyong/py/%E5%84%BF%E6%AD%8C%E4%B9%90%E5%9B%AD.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "category": "少儿",
+      "changeable": 1
+    },
+    {
+      "key": "央视少儿.js",
+      "name": "央视少儿",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/ziyong/js/drpy2.min.js",
+      "ext": "https://raw.githubusercontent.com/meng19871219/my-scripts/main/ziyong/js/%E5%A4%AE%E8%A7%86%E5%B0%91%E5%84%BF.js",
+      "changeable": 0,
+      "category": "少儿"
+    },
+    {
+      "key": "daniel_gongban",
+      "name": "公版电影",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/gongban.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "category": "公版精选",
+      "changeable": 1
+    },
+    {
+      "key": "daniel_cartoon",
+      "name": "公版动画",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/cartoon.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "category": "公版精选",
+      "changeable": 1
+    },
+    {
+      "key": "daniel_prelinger",
+      "name": "影像档案",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/prelinger.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "category": "公版精选",
+      "changeable": 1
+    },
+    {
+      "key": "daniel_opensource",
+      "name": "开源影像",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/meng19871219/my-scripts@main/daniel-tvbox/py/opensource.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "category": "公版精选",
+      "changeable": 1
+    }
+  ],
+  "lives": []
+}
