@@ -72,7 +72,8 @@ def encode(value):
 def main():
     install_fake_base()
     failed = []
-    for name, keyword in [("archive", "chaplin"), ("nasa", "apollo"), ("commons", "cat")]:
+    for name, keyword in [("archive", "chaplin"), ("nasa", "apollo"), ("commons", "cat"),
+              ("anime", "betty boop"), ("shortdrama", "drama"), ("general", "comedy")]:
         print("=" * 60)
         print(name)
         sp = load(name)

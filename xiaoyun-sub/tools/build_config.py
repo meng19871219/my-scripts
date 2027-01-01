@@ -33,6 +33,9 @@ SITES = [
     {"key": "archive", "name": "🍟[影视]公版影视", "py": "archive.py", "category": "综合"},
     {"key": "nasa", "name": "🍟[影像]NASA影像", "py": "nasa.py", "category": "综合"},
     {"key": "commons", "name": "🍟[视频]开放视频", "py": "commons.py", "category": "综合"},
+    {"key": "general", "name": "🍟[综合]综合影视", "py": "general.py", "category": "综合"},
+    {"key": "shortdrama", "name": "🍟[短剧]短剧短片", "py": "shortdrama.py", "category": "短剧"},
+    {"key": "anime", "name": "🍟[动漫]经典动漫", "py": "anime.py", "category": "动漫"},
 ]
 
 

@@ -10,6 +10,9 @@ SITES = [
     ("archive", "chaplin"),
     ("nasa", "apollo"),
     ("commons", "cat"),
+    ("anime", "betty boop"),
+    ("shortdrama", "drama"),
+    ("general", "comedy"),
 ]
 
 

@@ -28,6 +28,9 @@ https://raw.githubusercontent.com/meng19871219/my-scripts/main/xiaoyun-sub/sub/<
 | 公版影视 | `py/archive.py` | Internet Archive 公开 API（公版收藏） |
 | NASA影像 | `py/nasa.py` | images-api.nasa.gov（NASA 公版影像） |
 | 开放视频 | `py/commons.py` | Wikimedia Commons 公开 API（开放授权） |
+| 综合影视 | `py/general.py` | Internet Archive 公版电影按类型分（喜剧/西部/恐怖/科幻/纪录） |
+| 短剧短片 | `py/shortdrama.py` | Internet Archive 短片与早期电视收藏 |
+| 经典动漫 | `py/anime.py` | Internet Archive 动画/卡通收藏 |
 
 每个 py 都是独立文件（播放器按 URL 单独加载），实现
 `homeContent / categoryContent / searchContent / detailContent / playerContent`，
